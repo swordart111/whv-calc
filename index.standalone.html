@@ -1,0 +1,2402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#173F35">
+  <title>WHV 生存计算器</title>
+  
+  <style>
+/* ==========================================================================
+   WHV 生存计算器 · 样式表
+   阶段：第 3 步静态界面
+   所有颜色/字体/间距 tokens 来自 design.md，SVG 颜色全部走 CSS 变量。
+   ========================================================================== */
+
+/* ---------- 1. Tokens ---------- */
+:root {
+  /* 页面与表面 */
+  --color-bg: #F6F3EC;
+  --color-surface: #FFFDF8;
+  --color-surface-subtle: #EFECE4;
+  --color-overlay: rgba(20, 31, 27, 0.48);
+
+  /* 品牌与交互 */
+  --color-primary: #173F35;
+  --color-primary-pressed: #0F3028;
+  --color-primary-soft: #E4EEE8;
+  --color-on-primary: #FFFDF8;
+  --color-on-primary-muted: #DCE7E1;
+  --color-accent: #C47A1B;
+  --color-accent-soft: #F8E9CC;
+  --color-focus: #9A5B00;
+
+  /* 文本与边界 */
+  --color-text: #1D2925;
+  --color-text-secondary: #59665F;
+  --color-text-tertiary: #68736D;
+  --color-text-inverse: #FFFDF8;
+  --color-border: #DCD8CD;
+  --color-border-strong: #7A857E;
+
+  /* 沙漏三档状态 */
+  --color-status-safe: #216B4E;
+  --color-status-safe-bg: #E2F0E7;
+  --color-status-warning: #8A520A;
+  --color-status-warning-bg: #F8E9CC;
+  --color-status-danger: #A5352E;
+  --color-status-danger-bg: #F8E3DE;
+
+  /* 图表 */
+  --color-chart-grid: #D8D8CE;
+  --color-chart-empty: #E6E3DA;
+
+  /* 字体栈 */
+  --font-family-sans: -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC",
+    Arial, sans-serif;
+  --font-family-number: ui-rounded, "SF Pro Rounded", -apple-system,
+    BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+
+  /* 字号阶梯 */
+  --text-display: 56px;
+  --text-display-lh: 60px;
+  --text-title-1: 28px;
+  --text-title-1-lh: 34px;
+  --text-title-2: 20px;
+  --text-title-2-lh: 28px;
+  --text-body: 16px;
+  --text-body-lh: 24px;
+  --text-small: 14px;
+  --text-small-lh: 20px;
+  --text-caption: 12px;
+  --text-caption-lh: 16px;
+
+  /* 间距 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* 圆角 */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+
+  /* 阴影 */
+  --shadow-card: 0 4px 16px rgba(23, 42, 34, 0.07);
+  --shadow-raised: 0 8px 24px rgba(23, 42, 34, 0.16);
+  --shadow-sheet: 0 -8px 28px rgba(23, 42, 34, 0.16);
+  --shadow-nav: 0 8px 28px rgba(23, 42, 34, 0.12);
+  --shadow-total: 0 10px 24px rgba(23, 63, 53, 0.18);
+
+  /* 触控与布局尺寸 */
+  --touch-target: 44px;
+  --control-height: 48px;
+  --fab-size: 56px;
+  --nav-height: 64px;
+  --nav-offset: 12px;
+  --content-bottom: calc(var(--nav-height) + var(--nav-offset) + var(--space-12) + env(safe-area-inset-bottom, 0px));
+  --content-bottom-with-fab: calc(var(--nav-height) + var(--nav-offset) + var(--fab-size) + var(--space-8) + var(--space-4) + env(safe-area-inset-bottom, 0px));
+}
+
+/* ---------- 2. 基础重置 ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-family-sans);
+  font-size: var(--text-body);
+  line-height: var(--text-body-lh);
+  -webkit-font-smoothing: antialiased;
+}
+.num, .amount, .weeks, .hours {
+  font-family: var(--font-family-number);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+a { color: inherit; text-decoration: none; }
+button, input { font: inherit; }
+button {
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+button:disabled { cursor: not-allowed; }
+[hidden] { display: none !important; }
+svg { flex: none; }
+
+/* ---------- 3. 应用外壳 ---------- */
+.app {
+  max-width: 430px;
+  margin: 0 auto;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* 顶部标题区 */
+.app-header {
+  padding: var(--space-6) var(--space-4) var(--space-4);
+  position: sticky;
+  top: 0;
+  background: var(--color-bg);
+  z-index: 20;
+}
+.app-header__title {
+  margin: 0;
+  font-size: var(--text-title-1);
+  line-height: var(--text-title-1-lh);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.app-header__subtitle {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-small);
+  line-height: var(--text-small-lh);
+  color: var(--color-text-secondary);
+}
+.app-header--gear {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.gear-btn {
+  width: var(--touch-target);
+  height: var(--touch-target);
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  box-shadow: var(--shadow-card);
+}
+.gear-btn:active { background: var(--color-primary-soft); }
+
+/* 内容区（独立滚动） */
+.app-main {
+  flex: 1;
+  min-width: 0;
+  padding: 0 var(--space-4) var(--content-bottom);
+}
+.app[data-page="log"] .app-main { padding-bottom: var(--content-bottom-with-fab); }
+
+/* 页签面板 */
+.page { display: none; }
+.page.is-active { display: block; }
+
+/* 卡片间距 */
+.card { margin-bottom: var(--space-3); }
+.page-section { margin-bottom: var(--space-6); }
+
+/* ---------- 4. 卡片 ---------- */
+.card {
+  min-width: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  box-shadow: var(--shadow-card);
+}
+.card--result { padding: var(--space-5); }
+.card__title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-title-2);
+  line-height: var(--text-title-2-lh);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.card__hint {
+  margin: 0;
+  font-size: var(--text-small);
+  line-height: var(--text-small-lh);
+  color: var(--color-text-secondary);
+}
+.card__hint--right {
+  flex: none;
+  margin-left: auto;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-subtle);
+  font-size: var(--text-caption);
+  line-height: var(--text-small-lh);
+  text-align: right;
+}
+
+/* 结果卡（出发合计 · 墨绿反白） */
+.card--total {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  border-radius: var(--radius-xl);
+  color: var(--color-on-primary);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-total);
+}
+.card--total .card__hint { color: var(--color-on-primary-muted); }
+.card--total .card__hint:first-child { color: var(--color-on-primary); }
+.total-amount {
+  font-family: var(--font-family-number);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-size: var(--text-title-1);
+  line-height: var(--text-title-1-lh);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  margin: var(--space-2) 0 var(--space-1);
+}
+.total-amount .cur { font-size: var(--text-title-2); margin-right: 4px; font-weight: 600; }
+
+/* ---------- 5. 清单条目（出发成本） ---------- */
+.list { list-style: none; margin: 0; padding: 0; }
+.list-item {
+  display: flex;
+  align-items: center;
+  min-height: 64px;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
+  gap: var(--space-2);
+}
+.list-item:last-child { border-bottom: none; }
+.list-item__body {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--touch-target);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.list-item__name {
+  min-width: 0;
+  font-weight: 500;
+  line-height: var(--text-body-lh);
+}
+.list-item__amount {
+  flex: none;
+  font-family: var(--font-family-number);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.list-item__amount .cur { margin-right: 2px; color: var(--color-text-secondary); }
+.list-item.is-unchecked .list-item__name,
+.list-item.is-unchecked .list-item__amount,
+.list-item.is-unchecked .list-item__amount .cur { color: var(--color-text-tertiary); }
+.list-item.is-unchecked .checkbox { border-color: var(--color-border-strong); }
+
+/* 复选框 */
+.checkbox {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 6px;
+  border: 1.5px solid var(--color-text);
+  background: transparent;
+  position: relative;
+}
+.checkbox.is-checked {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+.checkbox.is-checked::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 2px;
+  width: 6px;
+  height: 11px;
+  border: solid var(--color-on-primary);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+/* 触控热区放大 */
+.checkbox-tap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  flex: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.checkbox-tap:active .checkbox { transform: scale(0.94); }
+
+/* 添加条目 */
+.add-entry {
+  width: 100%;
+  min-height: var(--control-height);
+  margin-top: var(--space-2);
+  padding: 0 var(--space-4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-weight: 600;
+  cursor: pointer;
+}
+.add-entry svg { width: 20px; height: 20px; }
+.add-entry:active { border-color: var(--color-primary); }
+
+/* ---------- 6. 沙漏页 ---------- */
+.hourglass-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.hourglass-head .card__title { margin: 0; }
+.badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+.badge--safe { background: var(--color-status-safe-bg); color: var(--color-status-safe); }
+.badge--warning { background: var(--color-status-warning-bg); color: var(--color-status-warning); }
+.badge--danger { background: var(--color-status-danger-bg); color: var(--color-status-danger); }
+
+.hourglass-weeks {
+  font-family: var(--font-family-number);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-size: var(--text-display);
+  line-height: var(--text-display-lh);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  margin: var(--space-3) 0 0;
+}
+.hourglass-weeks .unit {
+  font-size: var(--text-title-2);
+  font-weight: 600;
+  margin-left: 6px;
+  letter-spacing: 0;
+}
+.hourglass-sub {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-small);
+  color: var(--color-text-secondary);
+}
+
+/* 滑块行 */
+.slider-row {
+  margin-bottom: var(--space-4);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+.slider-row:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+.slider-row__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: var(--space-2);
+}
+.slider-row__label { font-size: var(--text-body); font-weight: 500; }
+.slider-row__value {
+  font-family: var(--font-family-number);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-size: var(--text-title-2);
+  font-weight: 600;
+}
+.slider-row__value .cur { font-size: var(--text-small); color: var(--color-text-secondary); margin-right: 2px; }
+input[type="range"] {
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  background: var(--color-border-strong);
+  border-radius: var(--radius-pill);
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 24px;
+  height: 24px;
+  margin-top: -10px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  border: 2px solid var(--color-surface);
+  box-shadow: 0 1px 3px rgba(23, 42, 34, 0.3);
+  cursor: pointer;
+}
+input[type="range"]::-moz-range-track {
+  height: 4px;
+  background: var(--color-border-strong);
+  border-radius: var(--radius-pill);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  border: 2px solid var(--color-surface);
+  cursor: pointer;
+}
+
+/* 图表卡 */
+.chart-card .card__hint { margin-top: var(--space-3); }
+.chart-balance { width: 100%; height: auto; display: block; }
+.chart-breakeven {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--space-1) var(--space-2);
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-primary-soft);
+}
+.chart-breakeven__label { font-size: var(--text-small); color: var(--color-text-secondary); }
+.chart-breakeven__value {
+  font-family: var(--font-family-number);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-size: var(--text-title-2);
+  font-weight: 600;
+}
+
+/* ---------- 7. 日志页 ---------- */
+.card--ring { text-align: center; }
+.progress-ring { width: 152px; height: 152px; margin: 0 auto; display: block; }
+.ring-caption { text-align: center; margin-top: var(--space-4); }
+.ring-caption__days {
+  font-family: var(--font-family-number);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-size: var(--text-title-1);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.ring-caption__sub {
+  display: inline-block;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.log-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-2); }
+.log-head .card__title { margin: 0; }
+.log-count {
+  flex: none;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-subtle);
+  font-size: var(--text-caption);
+  color: var(--color-text-secondary);
+}
+
+/* 日志条目 */
+.log-item {
+  display: flex;
+  align-items: center;
+  min-height: 64px;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border);
+  gap: var(--space-3);
+}
+.log-item:last-child { border-bottom: none; }
+.log-item__body { flex: 1; min-width: 0; }
+.log-item__meta { font-weight: 500; }
+.log-item__meta .industry { color: var(--color-primary); }
+.log-item__sub {
+  font-size: var(--text-caption);
+  color: var(--color-text-secondary);
+  margin-top: var(--space-1);
+}
+.log-item__hours {
+  flex: none;
+  font-family: var(--font-family-number);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-size: var(--text-title-2);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.log-item__chevron { flex: none; color: var(--color-text-tertiary); }
+
+/* FAB */
+.fab {
+  position: fixed;
+  right: max(var(--space-4), calc((100vw - 430px) / 2 + var(--space-4)));
+  bottom: calc(var(--nav-height) + var(--nav-offset) + env(safe-area-inset-bottom, 0px) + var(--space-4));
+  width: var(--fab-size);
+  height: var(--fab-size);
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  border: 2px solid var(--color-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-raised);
+  cursor: pointer;
+  z-index: 30;
+}
+.fab:active { background: var(--color-primary-pressed); transform: scale(0.96); }
+
+/* ---------- 8. 换算页 ---------- */
+.rate-big {
+  font-family: var(--font-family-number);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-size: var(--text-title-1);
+  line-height: var(--text-title-1-lh);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: var(--space-2) 0 var(--space-1);
+}
+.rate-updated {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-caption);
+  line-height: var(--text-caption-lh);
+  color: var(--color-status-warning);
+}
+
+.field { margin-bottom: var(--space-4); }
+.field:last-child { margin-bottom: 0; }
+.field__label { display: block; font-size: var(--text-small); color: var(--color-text-secondary); margin-bottom: var(--space-2); }
+.input-group {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-height);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  padding: 0 var(--space-3);
+  background: var(--color-surface);
+}
+.input-group:focus-within {
+  border-color: var(--color-focus);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+.input-group__prefix { color: var(--color-text-secondary); margin-right: var(--space-2); }
+.input-group input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: var(--font-family-number);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-size: var(--text-body);
+  color: var(--color-text);
+  min-width: 0;
+}
+.result-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-top: var(--space-4);
+  margin-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+.result-row__label { font-size: var(--text-small); color: var(--color-text-secondary); }
+.result-row__value {
+  font-family: var(--font-family-number);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-size: var(--text-title-1);
+  line-height: var(--text-title-1-lh);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.result-row__value .unit { font-size: var(--text-small); color: var(--color-text-secondary); }
+
+/* 时薪对比条 */
+.compare-bar { margin-bottom: var(--space-5); }
+.compare-bar:last-child { margin-bottom: 0; }
+.compare-bar__head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: var(--space-2); }
+.compare-bar__name { font-size: var(--text-body); font-weight: 500; }
+.compare-bar__value {
+  font-family: var(--font-family-number);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.compare-bar__track {
+  height: 12px;
+  border-radius: 6px;
+  background: var(--color-chart-empty);
+  overflow: hidden;
+}
+.compare-bar__fill {
+  height: 100%;
+  border-radius: 6px;
+  background: var(--color-primary);
+}
+.compare-bar__fill--accent { background: var(--color-accent); }
+
+/* ---------- 9. 底部导航 ---------- */
+.bottom-nav {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--nav-offset) + env(safe-area-inset-bottom, 0px));
+  width: calc(100% - var(--space-8));
+  max-width: 398px;
+  min-height: var(--nav-height);
+  padding: var(--space-1);
+  display: flex;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-nav);
+  z-index: 40;
+}
+.nav-tab {
+  flex: 1;
+  min-width: 0;
+  min-height: 54px;
+  padding: var(--space-1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  position: relative;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.nav-tab__label { font-size: var(--text-caption); line-height: var(--text-caption-lh); }
+.nav-tab:active { background: var(--color-surface-subtle); }
+.nav-tab.is-active { background: var(--color-primary-soft); color: var(--color-primary); }
+.nav-tab.is-active .nav-tab__label { font-weight: 600; }
+.nav-tab.is-active::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+}
+
+/* ---------- 10. 无障碍 ---------- */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+
+@media (min-width: 390px) {
+  :root { --text-display: 64px; --text-display-lh: 64px; }
+}
+
+/* ==========================================================================
+   11. 交互扩展（金额编辑、日志删除、空状态、弹层、toast）
+   ========================================================================== */
+
+/* 金额编辑热区：可点击，独立热区不小于 44px */
+.amount-tap {
+  min-height: var(--touch-target);
+  padding: 0 var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.amount-tap:active .list-item__amount { color: var(--color-primary); }
+
+/* 日志删除按钮 */
+.log-item__delete {
+  flex: none;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+}
+.log-item__delete:active { color: var(--color-status-danger); background: var(--color-status-danger-bg); }
+
+/* 空状态 */
+.empty-state {
+  text-align: center;
+  padding: var(--space-8) var(--space-4);
+  background: var(--color-surface);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  margin-bottom: var(--space-3);
+}
+.empty-state__icon {
+  color: var(--color-text-tertiary);
+  margin-bottom: var(--space-3);
+  display: flex;
+  justify-content: center;
+}
+.empty-state__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-title-2);
+  line-height: var(--text-title-2-lh);
+  font-weight: 600;
+}
+.empty-state__desc {
+  margin: 0 auto var(--space-4);
+  font-size: var(--text-small);
+  line-height: var(--text-small-lh);
+  color: var(--color-text-secondary);
+  max-width: 260px;
+}
+.empty-state__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+.empty-btn {
+  width: 100%;
+  max-width: 240px;
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-primary);
+  font-weight: 600;
+  cursor: pointer;
+}
+.empty-btn:active { background: var(--color-primary-soft); }
+
+/* 底部弹层（sheet） */
+.sheet {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  inset: 0; /* 较新浏览器可用，上面四行是旧 WebView 的兜底 */
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.sheet__backdrop {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  inset: 0;
+  background: var(--color-overlay);
+}
+.sheet__panel {
+  position: relative;
+  max-width: 430px;
+  width: 100%;
+  margin: 0 auto;
+  max-height: 88vh;
+  overflow-y: auto;
+  background: var(--color-surface);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  padding: var(--space-2) var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+  box-shadow: var(--shadow-sheet);
+}
+.sheet__handle {
+  width: 40px;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--color-border-strong);
+  margin: var(--space-2) auto var(--space-3);
+}
+.sheet__title {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-title-2);
+  line-height: var(--text-title-2-lh);
+  font-weight: 600;
+}
+.sheet__msg {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-body);
+  color: var(--color-text-secondary);
+}
+.sheet__actions {
+  display: flex;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+.sheet__actions--col { flex-direction: column; }
+.sheet__actions .btn { flex: 1; }
+
+/* 按钮 */
+.btn {
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  font-size: var(--text-body);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+}
+.btn--primary { background: var(--color-primary); color: var(--color-on-primary); }
+.btn--primary:active { background: var(--color-primary-pressed); }
+.btn--ghost { background: var(--color-surface-subtle); color: var(--color-primary); }
+.btn--ghost:active { border-color: var(--color-primary); }
+.btn--danger { background: var(--color-status-danger); color: #fff; }
+.btn--danger:active { background: #8A2B25; }
+
+/* Toast */
+.toast {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  bottom: calc(var(--nav-height) + var(--nav-offset) + var(--space-4) + env(safe-area-inset-bottom, 0px));
+  width: calc(100% - var(--space-8));
+  max-width: 398px;
+  min-height: 48px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: var(--text-small);
+  line-height: var(--text-small-lh);
+  display: flex;
+  align-items: center;
+  box-shadow: var(--shadow-raised);
+  z-index: 200;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+.toast.is-show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast--error { background: var(--color-status-danger); }
+
+  </style>
+  <script>
+// WHV 生存计算器 · 汇率数据（1 澳元兑人民币）
+// 本文件由 GitHub Actions 每日定时刷新（详见 README「每日更新汇率」）。
+// 默认值为内置占位，仅作离线兜底，不构成真实汇率依据；请以官方最新汇率为准。
+window.WHV_RATE = { audCny: 4.72, updatedAt: "2026-12-19", source: "内置默认" };
+
+  </script>
+  <script>
+// WHV 生存计算器 · 可配置常量
+// 政策数字最终以澳洲内政部官网 / 签证费官方页面为准。
+window.WHV_CONFIG = {
+  TARGET_DAYS: 120,        // 二签累计目标天数（占位，待核对；用户最新口径 120 天）
+  POSTCODES: [],           // 二签合格区域邮编清单（占位，待核对）
+  VISA_FEE: 2500,          // 签证费（人民币元，占位，待核对）
+  DOMESTIC_HOURLY_RATE: 25, // 国内工厂时薪（人民币元/小时，用于换算与月数口径）
+
+  // 汇率默认值（内联兜底）：1 澳元兑人民币。
+  // 页面优先读 data/rate.js 的 window.WHV_RATE；该文件缺失或加载失败时，
+  // ui.js 会回退到这里的默认值，保证离线双击 file:// 时也能换算。
+  RATE_FALLBACK: {
+    audCny: 4.72,
+    updatedAt: "内置默认",
+    source: "内置默认"
+  }
+};
+
+  </script>
+</head>
+<body>
+  <div class="app" data-page="depart">
+
+    <!-- 顶部标题区 -->
+    <header class="app-header app-header--gear">
+      <div>
+        <h1 class="app-header__title" id="header-title">出发</h1>
+        <p class="app-header__subtitle" id="header-sub">先算清楚，再放心出发</p>
+      </div>
+      <button class="gear-btn" id="gear-btn" type="button" aria-label="数据管理" hidden>
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3.2"/>
+          <path d="M12 2.5v2M12 19.5v2M4.5 12h2M17.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"/>
+        </svg>
+      </button>
+    </header>
+
+    <!-- 内容区 -->
+    <main class="app-main">
+
+      <!-- ============ 出发页 ============ -->
+      <section class="page is-active" id="page-depart" aria-label="出发">
+        <div class="card">
+          <h2 class="card__title">出发成本 <span class="card__hint card__hint--right">6 项</span></h2>
+          <ul class="list" id="cost-list">
+            <!-- 由 ui.js 从 DEMO.costs 渲染 -->
+          </ul>
+          <button class="add-entry" type="button" aria-label="添加一项">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+            添加一项
+          </button>
+        </div>
+
+        <div class="card card--total" role="region" aria-label="出发合计">
+          <p class="card__hint">出发合计</p>
+          <p class="total-amount" id="total-cost"><span class="cur">¥</span>10,000</p>
+          <p class="card__hint" id="total-note">≈ 国内工厂打工 1.7 个月</p>
+        </div>
+      </section>
+
+      <!-- ============ 沙漏页 ============ -->
+      <section class="page" id="page-hourglass" aria-label="沙漏">
+        <div class="card card--result">
+          <div class="hourglass-head">
+            <h2 class="card__title">按现在的开销，还能撑</h2>
+            <span class="badge badge--warning" id="hourglass-badge">注意</span>
+          </div>
+          <p class="hourglass-weeks" id="hourglass-weeks">23<span class="unit">周</span></p>
+        </div>
+
+        <div class="card">
+          <div class="slider-row">
+            <div class="slider-row__head">
+              <span class="slider-row__label">积蓄</span>
+              <span class="slider-row__value" id="val-savings"><span class="cur">A$</span>8,000</span>
+            </div>
+            <input type="range" id="slider-savings" min="0" max="50000" step="50" value="8000" aria-label="积蓄（澳元）">
+          </div>
+          <div class="slider-row">
+            <div class="slider-row__head">
+              <span class="slider-row__label">周房租</span>
+              <span class="slider-row__value" id="val-rent"><span class="cur">A$</span>220</span>
+            </div>
+            <input type="range" id="slider-rent" min="0" max="1000" step="5" value="220" aria-label="周房租（澳元）">
+          </div>
+          <div class="slider-row">
+            <div class="slider-row__head">
+              <span class="slider-row__label">时薪</span>
+              <span class="slider-row__value" id="val-rate"><span class="cur">A$</span>28</span>
+            </div>
+            <input type="range" id="slider-rate" min="0" max="80" step="0.5" value="28" aria-label="时薪（澳元）">
+          </div>
+        </div>
+
+        <div class="card chart-card">
+          <h2 class="card__title">余额变化</h2>
+          <!-- 小柱状图：SVG 用 viewBox 自适应宽度，颜色走 CSS 变量，柱与标注带 class/id 供 JS 更新 -->
+          <svg class="chart-balance" id="chart-balance" viewBox="0 0 360 140" role="img" aria-label="余额逐周递减柱状图，第 23 周见底">
+            <title>余额变化柱状图</title>
+            <line x1="40" y1="120" x2="340" y2="120" stroke="var(--color-chart-grid)" stroke-width="1"/>
+            <text x="40" y="132" font-size="11" fill="var(--color-text-tertiary)">0</text>
+            <text x="300" y="132" font-size="11" fill="var(--color-text-tertiary)">23周 见底</text>
+            <!-- 柱：由 ui.js 后续动态生成，静态稿给 3 根示意柱 -->
+            <g class="chart-bars" fill="var(--color-primary)">
+              <rect x="60"  y="60"  width="28" height="60" rx="4"/>
+              <rect x="130" y="78"  width="28" height="42" rx="4"/>
+              <rect x="200" y="96"  width="28" height="24" rx="4"/>
+            </g>
+          </svg>
+          <div class="chart-breakeven">
+            <span class="chart-breakeven__label">周工时</span>
+            <span class="chart-breakeven__value" id="break-even">20.4h</span>
+            <span class="chart-breakeven__label">达到收支平衡</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 日志页 ============ -->
+      <section class="page" id="page-log" aria-label="日志">
+        <div class="card card--result card--ring">
+          <!-- 环形进度：viewBox 自适应，颜色走 CSS 变量，段长后续由 JS 计算 -->
+          <svg class="progress-ring" id="progress-ring" viewBox="0 0 152 152" role="img" aria-label="已攒 3 天，目标 120 天，还差 117 天">
+            <title>二签进度环</title>
+            <circle cx="76" cy="76" r="66" fill="none" stroke="var(--color-chart-empty)" stroke-width="12"/>
+            <circle class="ring-progress" id="ring-progress" cx="76" cy="76" r="66" fill="none"
+              stroke="var(--color-primary)" stroke-width="12" stroke-linecap="round"
+              stroke-dasharray="414.7" stroke-dashoffset="405"
+              transform="rotate(-90 76 76)"/>
+            <text x="76" y="70" text-anchor="middle" font-size="20" font-weight="600" fill="var(--color-text)">已攒</text>
+            <text class="num" x="76" y="92" text-anchor="middle" font-size="28" font-weight="700" fill="var(--color-text)" id="ring-center">3</text>
+            <text x="76" y="106" text-anchor="middle" font-size="12" fill="var(--color-text-secondary)">/ 120 天</text>
+          </svg>
+          <div class="ring-caption">
+            <p class="ring-caption__sub" id="ring-remain">距离二签还差 117 天</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="log-head">
+            <h2 class="card__title">工作日记录</h2>
+            <span class="log-count">共 3 天</span>
+          </div>
+          <ul class="list" id="log-list">
+            <!-- 由 ui.js 从 DEMO.logs 渲染 -->
+          </ul>
+        </div>
+      </section>
+
+      <!-- ============ 换算页 ============ -->
+      <section class="page" id="page-convert" aria-label="换算">
+        <div class="card card--result">
+          <h2 class="card__title">当前汇率</h2>
+          <p class="rate-big" id="rate-big">A$1 = ¥4.72</p>
+          <p class="rate-updated" id="rate-updated">更新于 12 月 19 日</p>
+        </div>
+
+        <div class="card">
+          <div class="field">
+            <label class="field__label" for="input-aud-rate">澳洲时薪（A$）</label>
+            <div class="input-group">
+              <span class="input-group__prefix">A$</span>
+              <input id="input-aud-rate" type="text" inputmode="decimal" value="28.00" aria-label="澳洲时薪（澳元）">
+            </div>
+          </div>
+          <div class="result-row">
+            <span class="result-row__label">约合国内时薪</span>
+            <span class="result-row__value" id="result-cny">¥132.16 <span class="unit">/ 小时</span></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card__title">时薪对比</h2>
+          <div class="compare-bar">
+            <div class="compare-bar__head">
+              <span class="compare-bar__name">澳洲</span>
+              <span class="compare-bar__value" id="cmp-au">¥132.16</span>
+            </div>
+            <div class="compare-bar__track">
+              <div class="compare-bar__fill" id="cmp-au-fill" style="width:100%;"></div>
+            </div>
+          </div>
+          <div class="compare-bar">
+            <div class="compare-bar__head">
+              <span class="compare-bar__name">国内工厂</span>
+              <span class="compare-bar__value" id="cmp-cn">¥25.00</span>
+            </div>
+            <div class="compare-bar__track">
+              <div class="compare-bar__fill compare-bar__fill--accent" id="cmp-cn-fill" style="width:18.9%;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 底部导航 -->
+    <nav class="bottom-nav" aria-label="主导航">
+      <button class="nav-tab is-active" data-page="depart" type="button" aria-label="出发" aria-current="page">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M8 11v5M16 11v5"/></svg>
+        <span class="nav-tab__label">出发</span>
+      </button>
+      <button class="nav-tab" data-page="hourglass" type="button" aria-label="沙漏">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12M6 21h12M8 3v3c0 2 4 4 4 6s-4 4-4 6v3M16 3v3c0 2-4 4-4 6s4 4 4 6v3"/></svg>
+        <span class="nav-tab__label">沙漏</span>
+      </button>
+      <button class="nav-tab" data-page="log" type="button" aria-label="日志">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M8 3v4M16 3v4M4 10h16M8 14h3M8 17h6"/></svg>
+        <span class="nav-tab__label">日志</span>
+      </button>
+      <button class="nav-tab" data-page="convert" type="button" aria-label="换算">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg>
+        <span class="nav-tab__label">换算</span>
+      </button>
+    </nav>
+
+    <!-- FAB（日志页新增记录） -->
+    <button class="fab" id="fab-add" type="button" aria-label="新增工作记录" hidden>
+      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+
+  </div>
+
+  <script>
+// WHV 生存计算器 · 纯函数计算模块（totalCost/runwayWeeks/eligibleDays/hoursToTarget/toCny）。
+// 均为纯函数：只依赖入参，不读写 DOM、localStorage 或全局状态，不产生副作用。
+// 金额精度：人民币与澳元四舍五入到 2 位；周数向上取整；工时保留 1 位小数。
+// 边界：空值/0/负数/超大数均给出确定性输出，不抛异常，不出现 NaN / Infinity（除 spec 明确约定的 Infinity 哨兵外）。
+
+(function (global) {
+  "use strict";
+
+  // —— 内部工具：数值规范化 ——
+  // 将任意输入规范为「安全的非负有限数」；空值/非数字/负数一律归 0，Infinity/NaN 归 0。
+  function toNonNeg(value) {
+    const n = Number(value);
+    if (!Number.isFinite(n) || n < 0) return 0;
+    return n;
+  }
+
+  // 四舍五入到指定位数（默认 2 位），返回有限数（避免 -0 与精度抖动）。
+  function round(value, digits) {
+    const d = digits == null ? 2 : digits;
+    const f = Math.pow(10, d);
+    let r = Math.round((Number(value) + Number.EPSILON) * f) / f;
+    if (Object.is(r, -0)) r = 0;
+    return r;
+  }
+
+  // 3.1 总成本：所有 checked === true 项 amount 之和，人民币元，2 位小数。
+  function totalCost(costs) {
+    if (!Array.isArray(costs)) return 0;
+    let sum = 0;
+    for (let i = 0; i < costs.length; i++) {
+      const it = costs[i];
+      if (it && it.checked === true) {
+        sum += toNonNeg(it.amount);
+      }
+    }
+    return round(sum, 2);
+  }
+
+  // 3.2 沙漏：还能支撑周数、逐周余额、盈亏平衡工时。
+  function runwayWeeks(runway) {
+    const src = (runway && typeof runway === "object") ? runway : {};
+
+    const savings     = toNonNeg(src.savings);
+    const weeklyRent  = toNonNeg(src.weeklyRent);
+    const weeklySpend = toNonNeg(src.weeklySpend);
+    const hourlyRate  = toNonNeg(src.hourlyRate);
+    const weeklyHours = toNonNeg(src.weeklyHours);
+
+    const weeklyExpense = weeklyRent + weeklySpend;
+    const weeklyIncome  = hourlyRate * weeklyHours;
+    const netChange     = weeklyIncome - weeklyExpense; // 净周变动
+
+    // breakEvenHours：使周收入 = 周开销所需工时 = (rent + spend) / hourlyRate，1 位小数；
+    // hourlyRate <= 0 时无法平衡 → Infinity（spec 约定哨兵）。
+    let breakEvenHours;
+    if (hourlyRate <= 0) {
+      breakEvenHours = Infinity;
+    } else {
+      breakEvenHours = round(weeklyExpense / hourlyRate, 1);
+    }
+
+    // 净变动 ≥ 0 → 永不耗尽。
+    if (netChange >= 0) {
+      return { weeks: Infinity, balanceByWeek: [], breakEvenHours: breakEvenHours };
+    }
+
+    // 净变动 < 0：weeks = ceil(savings / |净变动|)；savings = 0 时 weeks = 0。
+    const burnPerWeek = Math.abs(netChange);
+    let weeks;
+    if (savings <= 0) {
+      weeks = 0;
+    } else {
+      weeks = Math.ceil(savings / burnPerWeek);
+    }
+
+    // 逐周余额：第 i 周结束后的余额，2 位小数；余额不出现负值（见底即 0）。
+    // 超大 savings 会让 weeks 极大，为避免构建超长数组导致内存崩溃，逐周明细最多记录 52 周。
+    const balanceByWeek = [];
+    const detailWeeks = weeks > 52 ? 52 : weeks;
+    let balance = savings;
+    for (let i = 1; i <= detailWeeks; i++) {
+      balance = balance - burnPerWeek;
+      if (balance < 0) balance = 0;
+      balanceByWeek.push(round(balance, 2));
+    }
+
+    return { weeks: weeks, balanceByWeek: balanceByWeek, breakEvenHours: breakEvenHours };
+  }
+
+  // 3.3 二签累计天数：eligible === true 的条目数（计天数，非工时）。
+  function eligibleDays(logs) {
+    if (!Array.isArray(logs)) return 0;
+    let count = 0;
+    for (let i = 0; i < logs.length; i++) {
+      if (logs[i] && logs[i].eligible === true) count++;
+    }
+    return count;
+  }
+
+  // 3.4 距目标天数：max(targetDays − accumulatedDays, 0)，整数；负入参取 0。
+  function hoursToTarget(targetDays, accumulatedDays) {
+    const t = toNonNeg(targetDays);
+    const a = toNonNeg(accumulatedDays);
+    const diff = t - a;
+    return diff > 0 ? Math.floor(diff) : 0;
+  }
+
+  // 3.5 澳元转人民币：amountAUD * rate，2 位小数；rate <= 0 返回 0。
+  function toCny(amountAUD, rate) {
+    const amt = toNonNeg(amountAUD);
+    const r = Number(rate);
+    if (!Number.isFinite(r) || r <= 0) return 0;
+    return round(amt * r, 2);
+  }
+
+  // 导出：浏览器挂到 window.WHV_CALC；Node 下 module.exports（供命令行跑断言）。
+  const api = {
+    totalCost: totalCost,
+    runwayWeeks: runwayWeeks,
+    eligibleDays: eligibleDays,
+    hoursToTarget: hoursToTarget,
+    toCny: toCny
+  };
+
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = api;
+  }
+  if (typeof global !== "undefined") {
+    global.WHV_CALC = api;
+  }
+})(typeof window !== "undefined" ? window : this);
+
+  </script>
+  <script>
+// ==========================================================================
+// WHV 生存计算器 · 存储模块（localStorage）
+// 键名：whv.v1.state
+// 职责：状态读写、首次空状态判断、载入示例数据、清空、导出 JSON、导入并校验格式。
+// 只负责数据持久化与规整，不触碰 DOM；DOM 交互由 ui.js 负责。
+// ==========================================================================
+(function (global) {
+  "use strict";
+
+  const STORAGE_KEY = "whv.v1.state";
+
+  // ---------- 示例数据（现实、克制，见 design.md §7.2） ----------
+  const SAMPLE = {
+    costs: [
+      { id: "visa",   label: "签证费",   amount: 2500, checked: true,  note: "" },
+      { id: "ielts",  label: "雅思",     amount: 2170, checked: false, note: "" },
+      { id: "flight", label: "机票",     amount: 3800, checked: true,  note: "" },
+      { id: "health", label: "体检",     amount: 1300, checked: true,  note: "" },
+      { id: "insure", label: "保险",     amount: 900,  checked: false, note: "" },
+      { id: "rent",   label: "首月住宿", amount: 2400, checked: true,  note: "" }
+    ],
+    runway: {
+      savings: 8000,
+      weeklyRent: 220,
+      weeklySpend: 350,
+      hourlyRate: 28,
+      weeklyHours: 38
+    },
+    logs: [
+      { id: "log-1", date: "2026-12-18", industry: "农业", postcode: "2470", hours: 8.0, eligible: true  },
+      { id: "log-2", date: "2026-12-17", industry: "农业", postcode: "2470", hours: 7.5, eligible: true  },
+      { id: "log-3", date: "2026-12-16", industry: "农场", postcode: "2470", hours: 6.5, eligible: false }
+    ],
+    settings: {
+      domesticHourlyRate: 25,
+      exchangeRateOverride: null,
+      sampleDataLoaded: false
+    }
+  };
+
+  // ---------- 空状态默认值 ----------
+  function emptyState() {
+    return {
+      costs: [],
+      runway: {
+        savings: 0,
+        weeklyRent: 0,
+        weeklySpend: 0,
+        hourlyRate: 0,
+        weeklyHours: 0
+      },
+      logs: [],
+      settings: {
+        domesticHourlyRate: 25,
+        exchangeRateOverride: null,
+        sampleDataLoaded: false
+      }
+    };
+  }
+
+  // 数值字段规范化：非法/负数/非有限 → 0；不抛异常。
+  function toNum(v) {
+    const n = Number(v);
+    if (!Number.isFinite(n) || n < 0) return 0;
+    return n;
+  }
+
+  // ---------- 规整一条成本项 ----------
+  function normalizeCost(c) {
+    if (!c || typeof c !== "object") return null;
+    const id = (c.id != null) ? String(c.id) : "";
+    if (!id) return null;
+    return {
+      id: id,
+      label: (c.label != null) ? String(c.label) : "",
+      amount: toNum(c.amount),
+      checked: c.checked === true,
+      note: (c.note != null) ? String(c.note) : ""
+    };
+  }
+
+  // ---------- 规整一条日志 ----------
+  function normalizeLog(l) {
+    if (!l || typeof l !== "object") return null;
+    return {
+      id: (l.id != null) ? String(l.id) : ("log-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7)),
+      date: (l.date != null) ? String(l.date) : "",
+      industry: (l.industry != null) ? String(l.industry) : "",
+      postcode: (l.postcode != null) ? String(l.postcode) : "",
+      hours: toNum(l.hours),
+      eligible: l.eligible === true
+    };
+  }
+
+  // ---------- 规整整份状态（导入 / 读取后统一清洗，缺失字段回退默认） ----------
+  function normalizeState(raw) {
+    const base = emptyState();
+    if (!raw || typeof raw !== "object") return base;
+
+    const st = base;
+
+    if (Array.isArray(raw.costs)) {
+      st.costs = raw.costs.map(normalizeCost).filter(Boolean);
+    }
+    if (raw.runway && typeof raw.runway === "object") {
+      const r = raw.runway;
+      st.runway = {
+        savings: toNum(r.savings),
+        weeklyRent: toNum(r.weeklyRent),
+        weeklySpend: toNum(r.weeklySpend),
+        hourlyRate: toNum(r.hourlyRate),
+        weeklyHours: toNum(r.weeklyHours)
+      };
+    }
+    if (Array.isArray(raw.logs)) {
+      st.logs = raw.logs.map(normalizeLog).filter(Boolean);
+    }
+    if (raw.settings && typeof raw.settings === "object") {
+      const s = raw.settings;
+      st.settings = {
+        domesticHourlyRate: toNum(s.domesticHourlyRate) || 25,
+        exchangeRateOverride: (s.exchangeRateOverride != null && Number.isFinite(Number(s.exchangeRateOverride)))
+          ? Number(s.exchangeRateOverride) : null,
+        sampleDataLoaded: s.sampleDataLoaded === true
+      };
+    }
+    return st;
+  }
+
+  // ---------- 导入格式校验 ----------
+  // 返回 { ok, state?, error? }。校验失败不写入。
+  function validateImport(raw) {
+    if (!raw || typeof raw !== "object") {
+      return { ok: false, error: "数据不是有效对象" };
+    }
+    // 顶层至少包含 costs / runway / logs / settings 之一
+    const hasAny = ["costs", "runway", "logs", "settings"].some(k => Object.prototype.hasOwnProperty.call(raw, k));
+    if (!hasAny) {
+      return { ok: false, error: "缺少 costs / runway / logs / settings 字段" };
+    }
+    if (raw.costs !== undefined && !Array.isArray(raw.costs)) {
+      return { ok: false, error: "costs 应为数组" };
+    }
+    if (raw.logs !== undefined && !Array.isArray(raw.logs)) {
+      return { ok: false, error: "logs 应为数组" };
+    }
+    if (raw.runway !== undefined && (typeof raw.runway !== "object" || raw.runway === null)) {
+      return { ok: false, error: "runway 应为对象" };
+    }
+    return { ok: true, state: normalizeState(raw) };
+  }
+
+  // ---------- 读取当前状态（清洗后返回；无存储时返回空状态） ----------
+  function load() {
+    let raw = null;
+    try {
+      const s = global.localStorage.getItem(STORAGE_KEY);
+      if (s) raw = JSON.parse(s);
+    } catch (e) {
+      raw = null; // 损坏数据视作空
+    }
+    return normalizeState(raw);
+  }
+
+  // ---------- 写入状态 ----------
+  function save(state) {
+    const clean = normalizeState(state);
+    try {
+      global.localStorage.setItem(STORAGE_KEY, JSON.stringify(clean));
+    } catch (e) {
+      return false; // 存储失败（如配额满/隐私模式）
+    }
+    return true;
+  }
+
+  // ---------- 是否存在任何持久化数据（用于「首次/空状态」判断） ----------
+  function hasStored() {
+    try {
+      const s = global.localStorage.getItem(STORAGE_KEY);
+      return s != null && s !== "";
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // ---------- 是否「首次空状态」（无存储，或存储可解析但四项皆空） ----------
+  function isEmpty() {
+    const st = load();
+    return st.costs.length === 0 && st.logs.length === 0 &&
+      st.runway.savings === 0 && st.runway.weeklyRent === 0 &&
+      st.runway.weeklySpend === 0 && st.runway.hourlyRate === 0 &&
+      st.runway.weeklyHours === 0;
+  }
+
+  // ---------- 载入示例数据（深拷贝，避免外部改到 SAMPLE 本体） ----------
+  function loadSample() {
+    const sample = JSON.parse(JSON.stringify(SAMPLE));
+    sample.settings.sampleDataLoaded = true;
+    return sample;
+  }
+
+  // ---------- 清空：删除存储键，返回空状态 ----------
+  function clear() {
+    try {
+      global.localStorage.removeItem(STORAGE_KEY);
+    } catch (e) {
+      /* 忽略 */
+    }
+    return emptyState();
+  }
+
+  // ---------- 导出：返回 JSON 字符串 ----------
+  function exportJSON(state) {
+    return JSON.stringify(normalizeState(state), null, 2);
+  }
+
+  // ---------- 导出为文件下载 ----------
+  function exportDownload(state) {
+    const json = exportJSON(state);
+    const blob = new Blob([json], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = global.document.createElement("a");
+    a.href = url;
+    a.download = "whv-data-" + new Date().toISOString().slice(0, 10) + ".json";
+    global.document.body.appendChild(a);
+    a.click();
+    global.document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  // ---------- 解析导入文本：先 JSON.parse 再 validateImport ----------
+  function parseImport(text) {
+    let raw;
+    try {
+      raw = JSON.parse(text);
+    } catch (e) {
+      return { ok: false, error: "不是有效的 JSON 文本" };
+    }
+    return validateImport(raw);
+  }
+
+  const api = {
+    STORAGE_KEY: STORAGE_KEY,
+    SAMPLE: SAMPLE,
+    emptyState: emptyState,
+    load: load,
+    save: save,
+    hasStored: hasStored,
+    isEmpty: isEmpty,
+    loadSample: loadSample,
+    clear: clear,
+    exportJSON: exportJSON,
+    exportDownload: exportDownload,
+    parseImport: parseImport,
+    validateImport: validateImport
+  };
+
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = api;
+  }
+  if (typeof global !== "undefined") {
+    global.WHV_STORE = api;
+  }
+})(typeof window !== "undefined" ? window : this);
+
+  </script>
+  <script>
+// ==========================================================================
+// WHV 生存计算器 · UI 模块
+// 职责：标签切换、四页交互、实时计算与渲染、数据管理弹层、toast。
+// 计算由 calc.js（WHV_CALC）纯函数承担；持久化由 store.js（WHV_STORE）承担。
+// 本文件不直接改 calc.js 签名，不引入外部资源；弹层/toast 动态注入 body。
+// ==========================================================================
+(function () {
+  "use strict";
+
+  const calc = globalThis.WHV_CALC;
+  const store = globalThis.WHV_STORE;
+
+  // 汇率取值：settings.exchangeRateOverride 优先，其次 data/rate.js 的 WHV_RATE，
+  // 最后回退到 data/config.js 的 WHV_CONFIG.RATE_FALLBACK（内联兜底）。
+  function currentRate(state) {
+    const ov = state && state.settings && state.settings.exchangeRateOverride;
+    if (ov != null && Number.isFinite(Number(ov)) && Number(ov) > 0) return Number(ov);
+    if (globalThis.WHV_RATE && Number.isFinite(Number(globalThis.WHV_RATE.audCny)) && Number(globalThis.WHV_RATE.audCny) > 0) {
+      return Number(globalThis.WHV_RATE.audCny);
+    }
+    if (globalThis.WHV_CONFIG && globalThis.WHV_CONFIG.RATE_FALLBACK &&
+        Number.isFinite(Number(globalThis.WHV_CONFIG.RATE_FALLBACK.audCny)) &&
+        Number(globalThis.WHV_CONFIG.RATE_FALLBACK.audCny) > 0) {
+      return Number(globalThis.WHV_CONFIG.RATE_FALLBACK.audCny);
+    }
+    return 0;
+  }
+
+  // 二签目标天数
+  function targetDays() {
+    if (globalThis.WHV_CONFIG && Number.isFinite(Number(globalThis.WHV_CONFIG.TARGET_DAYS))) {
+      return Number(globalThis.WHV_CONFIG.TARGET_DAYS);
+    }
+    return 120;
+  }
+
+  // 国内工厂月工资（元/月）= 时薪 × 40h × 4.33周（约 173.2 小时/月）
+  function factoryMonthly(state) {
+    const rate = (state && state.settings && state.settings.domesticHourlyRate) || 25;
+    return rate * 173.2;
+  }
+
+  // ---------- 数字格式化 ----------
+  function fmtMoney(n) {
+    const x = Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+    return x.toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function fmtInt(n) {
+    return Math.round(Number(n)).toLocaleString("zh-CN");
+  }
+  function fmtCompact(n) {
+    // 超大金额紧凑格式「1.86 万」
+    const x = Number(n);
+    if (x >= 100000000) return (x / 100000000).toFixed(2) + " 亿";
+    if (x >= 10000) return (x / 10000).toFixed(2) + " 万";
+    return fmtMoney(x);
+  }
+  function fmtMonths(m) {
+    return (Math.round(Number(m) * 10) / 10).toFixed(1);
+  }
+  function fmtDateCN(iso) {
+    // "2026-12-18" -> "12月18日"
+    if (!iso) return "";
+    const m = String(iso).match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (m) return Number(m[2]) + "月" + Number(m[3]) + "日";
+    return String(iso);
+  }
+
+  // ---------- 状态 ----------
+  let state = store.load();
+  let activePage = "depart";
+
+  // ---------- DOM 快捷引用 ----------
+  const $ = (id) => document.getElementById(id);
+
+  // ==========================================================================
+  // 出发页
+  // ==========================================================================
+  function renderCosts() {
+    const list = $("cost-list");
+    const count = state.costs.length;
+    const hint = list.closest(".card").querySelector(".card__hint--right");
+    if (hint) hint.textContent = count + " 项";
+
+    if (count === 0) {
+      list.innerHTML = "";
+      return;
+    }
+    list.innerHTML = state.costs.map(c => {
+      const checked = c.checked ? "is-checked" : "";
+      const unchecked = c.checked ? "" : " is-unchecked";
+      return `
+        <li class="list-item${unchecked}" data-id="${escapeAttr(c.id)}">
+          <button class="checkbox-tap" type="button" data-role="toggle"
+            aria-label="${c.checked ? "取消勾选" : "勾选"}${escapeAttr(c.label)}" aria-pressed="${c.checked}">
+            <span class="checkbox ${checked}"></span>
+          </button>
+          <div class="list-item__body">
+            <div class="list-item__name">${escapeHtml(c.label)}</div>
+            <button class="amount-tap" type="button" data-role="edit-amount"
+              aria-label="编辑${escapeAttr(c.label)}金额">
+              <span class="list-item__amount"><span class="cur">¥</span>${fmtMoney(c.amount)}</span>
+            </button>
+          </div>
+        </li>`;
+    }).join("");
+  }
+
+  function updateDepartTotals() {
+    const total = calc.totalCost(state.costs);
+    $("total-cost").innerHTML = '<span class="cur">¥</span>' + fmtCompact(total);
+
+    const note = $("total-note");
+    if (total <= 0) {
+      note.textContent = "勾选项目后计算";
+    } else {
+      const monthly = factoryMonthly(state);
+      if (monthly > 0) {
+        const months = total / monthly;
+        note.textContent = "≈ 国内工厂打工 " + fmtMonths(months) + " 个月";
+      } else {
+        note.textContent = "≈ 国内工厂打工 — 个月";
+      }
+    }
+  }
+
+  // ==========================================================================
+  // 沙漏页
+  // ==========================================================================
+  function runwayStatusLabel(weeks) {
+    if (weeks === Infinity) return { badge: "宽松", label: "宽松" };
+    if (weeks >= 26) return { badge: "宽松", label: "宽松" };
+    if (weeks >= 12) return { badge: "注意", label: "注意" };
+    return { badge: "偏紧", label: "偏紧" };
+  }
+
+  function renderHourglass() {
+    const r = state.runway;
+    $("slider-savings").value = r.savings;
+    $("slider-rent").value = r.weeklyRent;
+    $("slider-rate").value = r.hourlyRate;
+
+    $("val-savings").innerHTML = '<span class="cur">A$</span>' + fmtInt(r.savings);
+    $("val-rent").innerHTML = '<span class="cur">A$</span>' + fmtInt(r.weeklyRent);
+    $("val-rate").innerHTML = '<span class="cur">A$</span>' + r.hourlyRate.toFixed(1);
+
+    const res = calc.runwayWeeks(r);
+    const weeks = res.weeks;
+    const st = runwayStatusLabel(weeks);
+
+    // 空状态：所有沙漏字段为 0 时，不显示「∞周/宽松」，改为引导占位
+    const isEmpty = r.savings === 0 && r.weeklyRent === 0 && r.weeklySpend === 0 &&
+      r.hourlyRate === 0 && r.weeklyHours === 0;
+
+    // 大数字
+    const weeksEl = $("hourglass-weeks");
+    if (isEmpty) {
+      weeksEl.innerHTML = "<span class=\"unit\">填入数据后估算</span>";
+    } else if (weeks === Infinity) {
+      weeksEl.innerHTML = "∞<span class=\"unit\">周</span>";
+    } else {
+      weeksEl.innerHTML = fmtInt(weeks) + '<span class="unit">周</span>';
+    }
+
+    // 状态徽标：safe/warning/danger 三档（空状态无徽标）
+    const badge = $("hourglass-badge");
+    if (isEmpty) {
+      badge.textContent = "待填";
+      badge.className = "badge badge--warning";
+    } else {
+      badge.textContent = st.badge;
+      badge.className = "badge badge--" +
+        (weeks === Infinity ? "safe" : (weeks >= 26 ? "safe" : (weeks >= 12 ? "warning" : "danger")));
+    }
+
+    // 状态文字同时体现在副标题（不只靠颜色）
+    const sub = $("header-sub");
+    if (activePage === "hourglass") {
+      sub.textContent = isEmpty
+        ? "填入积蓄、房租和时薪就能估算"
+        : (weeks === Infinity
+          ? "按现在的开销，工资覆盖支出"
+          : "按现在的开销，还能撑（" + st.label + "）");
+    }
+
+    renderChart(res, weeks, isEmpty);
+  }
+
+  function renderChart(res, weeks, isEmpty) {
+    const svg = $("chart-balance");
+    const barsGroup = svg.querySelector(".chart-bars");
+    const gridLine = svg.querySelector("line");
+
+    // 更新 aria-label
+    if (isEmpty) {
+      svg.setAttribute("aria-label", "余额变化，填入数据后估算");
+    } else if (weeks === Infinity) {
+      svg.setAttribute("aria-label", "余额不变，工资覆盖开销");
+    } else {
+      svg.setAttribute("aria-label", "余额逐周递减，第 " + weeks + " 周见底");
+    }
+
+    // 见底标注（index.html 中 x≈300 的 <text>，无 class，按 x 坐标定位）
+    let bottomLabel = svg.querySelector(".chart-bottom-label");
+    if (!bottomLabel) {
+      const texts = svg.querySelectorAll("text");
+      for (const t of texts) {
+        if (Number(t.getAttribute("x")) >= 280) { bottomLabel = t; break; }
+      }
+    }
+    if (bottomLabel) {
+      bottomLabel.textContent = isEmpty ? "" : (weeks === Infinity ? "余额不变" : (weeks + "周 见底"));
+    }
+
+    // 柱状图：最多 12 根，展示相对比例
+    const data = res.balanceByWeek;
+    if (!barsGroup) return;
+    barsGroup.innerHTML = "";
+    const plotX0 = 48, plotX1 = 336, plotY0 = 20, plotY1 = 118;
+    const plotW = plotX1 - plotX0;
+    const plotH = plotY1 - plotY0;
+
+    if (isEmpty) {
+      // 空状态：不画示意柱
+    } else if (data.length === 0) {
+      // 空或永不耗尽：给一根满高示意柱表示余额不变
+      const rect = svgEl("rect", {
+        x: plotX0 + 8, y: plotY0, width: 28, height: plotH, rx: 4,
+        fill: "var(--color-primary)"
+      });
+      barsGroup.appendChild(rect);
+    } else {
+      const maxBalance = Math.max.apply(null, data);
+      const n = Math.min(data.length, 12);
+      const step = plotW / Math.max(n, 1);
+      for (let i = 0; i < n; i++) {
+        const h = maxBalance > 0 ? (data[i] / maxBalance) * plotH : 0;
+        const x = plotX0 + i * step + (step - 28) / 2;
+        const y = plotY1 - h;
+        const rect = svgEl("rect", {
+          x: x.toFixed(1), y: y.toFixed(1), width: 28, height: Math.max(h, 2).toFixed(1), rx: 4,
+          fill: "var(--color-primary)"
+        });
+        barsGroup.appendChild(rect);
+      }
+    }
+
+    // 平衡点文案
+    const be = res.breakEvenHours;
+    const beEl = $("break-even");
+    if (isEmpty) {
+      beEl.textContent = "—";
+      beEl.nextElementSibling.textContent = "填入时薪和开销后计算";
+    } else if (be === Infinity) {
+      beEl.textContent = "—";
+      beEl.nextElementSibling.textContent = "时薪为 0，无法达到平衡";
+    } else {
+      beEl.textContent = be.toFixed(1) + "h";
+      beEl.nextElementSibling.textContent = "达到收支平衡";
+    }
+  }
+
+  function svgEl(tag, attrs) {
+    const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
+
+  // ==========================================================================
+  // 日志页
+  // ==========================================================================
+  function renderLogs() {
+    const list = $("log-list");
+    const days = calc.eligibleDays(state.logs);
+    $("log-count").textContent = "共 " + days + " 天";
+
+    if (state.logs.length === 0) {
+      list.innerHTML = "";
+    } else {
+      // 按日期倒序
+      const sorted = state.logs.slice().sort((a, b) => (a.date < b.date ? 1 : -1));
+      list.innerHTML = sorted.map(l => `
+        <li class="log-item" data-id="${escapeAttr(l.id)}">
+          <div class="log-item__body">
+            <div class="log-item__meta">${fmtDateCN(l.date)} · <span class="industry">${escapeHtml(l.industry)}</span></div>
+            <div class="log-item__sub">邮编 ${escapeHtml(l.postcode)}</div>
+          </div>
+          <span class="log-item__hours">${l.hours.toFixed(1)}h</span>
+          <button class="log-item__delete" type="button" data-role="delete-log"
+            aria-label="删除${escapeAttr(l.industry || l.date)}记录">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+              stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 7l1 13h10l1-13M10 11v5M14 11v5"/>
+            </svg>
+          </button>
+        </li>`).join("");
+    }
+
+    renderRing(days);
+  }
+
+  function renderRing(days) {
+    const target = targetDays();
+    const capped = Math.min(days, target);
+    const remain = calc.hoursToTarget(target, days);
+
+    const ring = $("ring-progress");
+    const R = 66;
+    const C = 2 * Math.PI * R; // 414.69
+    const ratio = target > 0 ? capped / target : 0;
+    const dash = C * ratio;
+    ring.setAttribute("stroke-dasharray", C.toFixed(2));
+    ring.setAttribute("stroke-dashoffset", (C - dash).toFixed(2));
+
+    $("ring-center").textContent = days;
+
+    // 环外文案：已达标时语义变化
+    $("ring-remain").textContent = remain > 0
+      ? "距离二签还差 " + remain + " 天"
+      : "已达到二签目标 " + target + " 天";
+
+    // 等价文本（读屏）
+    const svg = $("progress-ring");
+    svg.setAttribute("aria-label",
+      "已攒 " + days + " 天，目标 " + target + " 天，还差 " + remain + " 天");
+  }
+
+  // ==========================================================================
+  // 换算页
+  // ==========================================================================
+  function renderConvert() {
+    const rate = currentRate(state);
+    $("rate-big").textContent = rate > 0 ? ("A$1 = ¥" + rate.toFixed(2)) : "A$1 = ¥—";
+    $("rate-updated").textContent = "更新于 " + rateDateText();
+
+    // 时薪输入默认取沙漏时薪；用户手动编辑后（dataset.edited）不再自动覆盖
+    const input = $("input-aud-rate");
+    if (input.dataset.edited !== "1") {
+      input.value = state.runway.hourlyRate ? state.runway.hourlyRate.toFixed(2) : "";
+    }
+    updateConvertResult();
+  }
+
+  function rateDateText() {
+    // 优先取 rate.js 的 updatedAt（ISO 日期，如 2026-12-19）
+    const updated = globalThis.WHV_RATE && globalThis.WHV_RATE.updatedAt;
+    if (updated && updated !== "待核对" && updated !== "内置默认") {
+      const m = String(updated).match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (m) return Number(m[2]) + " 月 " + Number(m[3]) + " 日";
+      return String(updated);
+    }
+    const fb = globalThis.WHV_CONFIG && globalThis.WHV_CONFIG.RATE_FALLBACK;
+    if (fb && fb.updatedAt && fb.updatedAt !== "内置默认") {
+      const m = String(fb.updatedAt).match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (m) return Number(m[2]) + " 月 " + Number(m[3]) + " 日";
+      return String(fb.updatedAt);
+    }
+    const d = new Date();
+    return (d.getMonth() + 1) + " 月 " + d.getDate() + " 日";
+  }
+
+  function updateConvertResult() {
+    const rate = currentRate(state);
+    const input = $("input-aud-rate");
+    const raw = input.value.trim();
+    const audRate = raw === "" ? 0 : Number(raw);
+    const validAud = Number.isFinite(audRate) && audRate >= 0;
+
+    const cny = calc.toCny(validAud ? audRate : 0, rate);
+    $("result-cny").innerHTML = validAud
+      ? ("¥" + fmtMoney(cny) + ' <span class="unit">/ 小时</span>')
+      : ("¥— <span class=\"unit\">/ 小时</span>");
+
+    // 对比横条
+    const domestic = state.settings.domesticHourlyRate || 25;
+    const au = validAud ? cny : 0;
+    $("cmp-au").textContent = "¥" + fmtMoney(au);
+    $("cmp-cn").textContent = "¥" + fmtMoney(domestic);
+    const max = Math.max(au, domestic, 1);
+    const auPct = Math.max((au / max) * 100, au > 0 ? 4 : 0);
+    const cnPct = Math.max((domestic / max) * 100, domestic > 0 ? 4 : 0);
+    $("cmp-au-fill").style.width = auPct.toFixed(1) + "%";
+    $("cmp-cn-fill").style.width = cnPct.toFixed(1) + "%";
+  }
+
+  // ==========================================================================
+  // 事件绑定
+  // ==========================================================================
+  function bindEvents() {
+    // 底部导航
+    document.querySelectorAll(".nav-tab").forEach(tab => {
+      tab.addEventListener("click", () => switchPage(tab.dataset.page));
+    });
+
+    // 出发页：事件委托（勾选 / 编辑金额 / 添加）
+    $("cost-list").addEventListener("click", (e) => {
+      const li = e.target.closest(".list-item");
+      if (!li) return;
+      const id = li.dataset.id;
+      const role = e.target.closest("[data-role]");
+      if (!role) return;
+      if (role.dataset.role === "toggle") {
+        toggleCost(id);
+      } else if (role.dataset.role === "edit-amount") {
+        editCostAmount(id);
+      }
+    });
+
+    document.querySelector(".add-entry").addEventListener("click", addCostEntry);
+
+    // 沙漏页：滑块
+    $("slider-savings").addEventListener("input", (e) => {
+      state.runway.savings = Number(e.target.value);
+      persist(); renderHourglass();
+    });
+    $("slider-rent").addEventListener("input", (e) => {
+      state.runway.weeklyRent = Number(e.target.value);
+      persist(); renderHourglass();
+    });
+    $("slider-rate").addEventListener("input", (e) => {
+      state.runway.hourlyRate = Number(e.target.value);
+      persist(); renderHourglass();
+    });
+
+    // 日志页：删除 + FAB 新增
+    $("log-list").addEventListener("click", (e) => {
+      const del = e.target.closest("[data-role='delete-log']");
+      if (!del) return;
+      const li = del.closest(".log-item");
+      if (li) deleteLog(li.dataset.id);
+    });
+    $("fab-add").addEventListener("click", openLogForm);
+
+    // 换算页：时薪输入 + 齿轮
+    $("input-aud-rate").addEventListener("input", () => {
+      $("input-aud-rate").dataset.edited = "1";
+      updateConvertResult();
+    });
+    $("gear-btn").addEventListener("click", openDataManager);
+
+    // 空状态按钮（动态注入）
+    document.body.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-action]");
+      if (!btn) return;
+      const action = btn.dataset.action;
+      if (action === "load-sample") loadSampleAction();
+      else if (action === "add-cost-empty") addCostEntry();
+      else if (action === "log-empty") openLogForm();
+      else if (action === "hourglass-empty") switchPage("hourglass");
+    });
+  }
+
+  function toggleCost(id) {
+    const c = state.costs.find(x => x.id === id);
+    if (!c) return;
+    c.checked = !c.checked;
+    persist(); renderCosts(); updateDepartTotals();
+  }
+
+  function addCostEntry() {
+    const label = window.prompt("名称（如：接机）", "");
+    if (label === null) return;
+    const name = (label || "").trim() || "新项目";
+    const amountStr = window.prompt("金额（人民币元）", "0");
+    if (amountStr === null) return;
+    const amount = Math.max(0, Number(amountStr) || 0);
+    const c = {
+      id: "cost-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+      label: name,
+      amount: amount,
+      checked: true,
+      note: ""
+    };
+    state.costs.push(c);
+    persist(); renderCosts(); updateDepartTotals();
+    toast("已添加「" + name + "」");
+  }
+
+  function editCostAmount(id) {
+    const c = state.costs.find(x => x.id === id);
+    if (!c) return;
+    const v = window.prompt("修改「" + c.label + "」金额（人民币元）", String(c.amount));
+    if (v === null) return;
+    const amount = Math.max(0, Number(v) || 0);
+    c.amount = amount;
+    persist(); renderCosts(); updateDepartTotals();
+    toast("金额已保存");
+  }
+
+  function deleteLog(id) {
+    const before = state.logs.length;
+    state.logs = state.logs.filter(l => l.id !== id);
+    if (state.logs.length !== before) {
+      persist(); renderLogs();
+      toast("已删除这条记录");
+    }
+  }
+
+  // ==========================================================================
+  // 日志新增表单（底部弹层）
+  // ==========================================================================
+  function openLogForm() {
+    const today = new Date();
+    const iso = today.getFullYear() + "-" +
+      String(today.getMonth() + 1).padStart(2, "0") + "-" +
+      String(today.getDate()).padStart(2, "0");
+
+    const sheet = document.createElement("div");
+    sheet.className = "sheet";
+    sheet.innerHTML = `
+      <div class="sheet__backdrop" data-role="close"></div>
+      <div class="sheet__panel" role="dialog" aria-modal="true" aria-label="新增工作记录">
+        <div class="sheet__handle"></div>
+        <h2 class="sheet__title">新增工作记录</h2>
+        <div class="field">
+          <label class="field__label" for="form-date">日期</label>
+          <div class="input-group"><input id="form-date" type="date" value="${iso}"></div>
+        </div>
+        <div class="field">
+          <label class="field__label" for="form-industry">行业</label>
+          <div class="input-group"><input id="form-industry" type="text" placeholder="如：农业"></div>
+        </div>
+        <div class="field">
+          <label class="field__label" for="form-postcode">邮编</label>
+          <div class="input-group"><input id="form-postcode" type="text" inputmode="numeric" placeholder="如：2470"></div>
+        </div>
+        <div class="field">
+          <label class="field__label" for="form-hours">工时（小时）</label>
+          <div class="input-group"><input id="form-hours" type="text" inputmode="decimal" placeholder="如：8"></div>
+        </div>
+        <div class="sheet__actions">
+          <button class="btn btn--ghost" type="button" data-role="close">取消</button>
+          <button class="btn btn--primary" type="button" data-role="save">保存</button>
+        </div>
+      </div>`;
+
+    document.body.appendChild(sheet);
+
+    const close = () => sheet.remove();
+    sheet.querySelectorAll("[data-role='close']").forEach(el => el.addEventListener("click", close));
+    sheet.querySelector(".sheet__backdrop").addEventListener("click", close);
+
+    sheet.querySelector("[data-role='save']").addEventListener("click", () => {
+      const date = sheet.querySelector("#form-date").value.trim();
+      const hoursStr = sheet.querySelector("#form-hours").value.trim();
+      const industry = sheet.querySelector("#form-industry").value.trim();
+      const postcode = sheet.querySelector("#form-postcode").value.trim();
+
+      if (!date) { toast("请填写日期", true); return; }
+      if (hoursStr === "" || Number(hoursStr) <= 0) { toast("请填写工时", true); return; }
+
+      const hours = Number(hoursStr);
+      const log = {
+        id: "log-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+        date: date,
+        industry: industry || "其他",
+        postcode: postcode,
+        hours: hours,
+        eligible: true
+      };
+      state.logs.push(log);
+      persist(); renderLogs();
+      close();
+      toast("已记下这一天");
+    });
+
+    // 聚焦日期
+    setTimeout(() => sheet.querySelector("#form-date").focus(), 50);
+  }
+
+  // ==========================================================================
+  // 数据管理弹层
+  // ==========================================================================
+  function openDataManager() {
+    const sheet = document.createElement("div");
+    sheet.className = "sheet";
+    sheet.innerHTML = `
+      <div class="sheet__backdrop" data-role="close"></div>
+      <div class="sheet__panel" role="dialog" aria-modal="true" aria-label="数据管理">
+        <div class="sheet__handle"></div>
+        <h2 class="sheet__title">数据管理</h2>
+        <div class="sheet__actions sheet__actions--col">
+          <button class="btn btn--primary" type="button" data-role="export">导出数据</button>
+          <button class="btn btn--ghost" type="button" data-role="import">导入数据</button>
+          <button class="btn btn--danger" type="button" data-role="clear">清空全部数据</button>
+          <button class="btn btn--ghost" type="button" data-role="close">取消</button>
+        </div>
+      </div>`;
+
+    document.body.appendChild(sheet);
+    const close = () => sheet.remove();
+    sheet.querySelectorAll("[data-role='close']").forEach(el => el.addEventListener("click", close));
+    sheet.querySelector(".sheet__backdrop").addEventListener("click", close);
+
+    sheet.querySelector("[data-role='export']").addEventListener("click", () => {
+      store.exportDownload(state);
+      toast("数据已导出");
+      close();
+    });
+
+    sheet.querySelector("[data-role='import']").addEventListener("click", () => {
+      const inp = document.createElement("input");
+      inp.type = "file";
+      inp.accept = "application/json,.json";
+      inp.onchange = () => {
+        const file = inp.files && inp.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const parsed = store.parseImport(String(reader.result || ""));
+          if (parsed.ok) {
+            state = parsed.state;
+            persist(); refreshAll();
+            close();
+            toast("数据已导入");
+          } else {
+            toast("导入失败：" + parsed.error, true);
+          }
+        };
+        reader.readAsText(file);
+      };
+      inp.click();
+    });
+
+    sheet.querySelector("[data-role='clear']").addEventListener("click", () => {
+      confirmDialog(
+        "清空全部数据",
+        "这会删除本机上的所有记录，且无法恢复。",
+        "清空", "取消", true,
+        () => {
+          state = store.clear();
+          persist(); refreshAll();
+          close();
+          toast("已清空全部数据");
+        }
+      );
+    });
+  }
+
+  // ==========================================================================
+  // 通用确认弹层
+  // ==========================================================================
+  function confirmDialog(title, msg, okText, cancelText, danger, onOk) {
+    const sheet = document.createElement("div");
+    sheet.className = "sheet";
+    sheet.innerHTML = `
+      <div class="sheet__backdrop" data-role="close"></div>
+      <div class="sheet__panel" role="dialog" aria-modal="true" aria-label="${escapeAttr(title)}">
+        <div class="sheet__handle"></div>
+        <h2 class="sheet__title">${escapeHtml(title)}</h2>
+        <p class="sheet__msg">${escapeHtml(msg)}</p>
+        <div class="sheet__actions">
+          <button class="btn btn--ghost" type="button" data-role="close">${escapeHtml(cancelText)}</button>
+          <button class="btn ${danger ? "btn--danger" : "btn--primary"}" type="button" data-role="ok">${escapeHtml(okText)}</button>
+        </div>
+      </div>`;
+    document.body.appendChild(sheet);
+    const close = () => sheet.remove();
+    sheet.querySelectorAll("[data-role='close']").forEach(el => el.addEventListener("click", close));
+    sheet.querySelector(".sheet__backdrop").addEventListener("click", close);
+    sheet.querySelector("[data-role='ok']").addEventListener("click", () => { onOk(); });
+  }
+
+  // ==========================================================================
+  // 载入示例数据
+  // ==========================================================================
+  function loadSampleAction() {
+    const hasData = !store.isEmpty();
+    if (hasData) {
+      confirmDialog(
+        "载入示例数据",
+        "会用示例替换当前数据，建议先导出。",
+        "仍然载入", "取消", false,
+        doLoadSample
+      );
+    } else {
+      doLoadSample();
+    }
+  }
+
+  function doLoadSample() {
+    state = store.loadSample();
+    persist(); refreshAll();
+    toast("示例数据已载入");
+  }
+
+  // ==========================================================================
+  // 空状态渲染
+  // ==========================================================================
+  function renderEmptyStates() {
+    const departEmpty = state.costs.length === 0;
+    const hourglassEmpty = state.runway.savings === 0 && state.runway.weeklyRent === 0 &&
+      state.runway.weeklySpend === 0 && state.runway.hourlyRate === 0 && state.runway.weeklyHours === 0;
+    const logEmpty = state.logs.length === 0;
+
+    setEmptyHint("page-depart", departEmpty,
+      "还没有成本项", "加一项，或先看看常见开销",
+      [btn("add-cost-empty", "添加一项"), btn("load-sample", "载入示例数据")]);
+    setEmptyHint("page-hourglass", hourglassEmpty,
+      "还没有可用数据", "填入积蓄、房租和时薪就能估算",
+      [btn("load-sample", "载入示例数据")]);
+    setEmptyHint("page-log", logEmpty,
+      "还没有工作记录", "记下第一天，进度会从这里开始",
+      [btn("log-empty", "记下一天"), btn("load-sample", "载入示例数据")]);
+  }
+
+  function btn(action, text) {
+    return '<button class="empty-btn" type="button" data-action="' + action + '">' + text + "</button>";
+  }
+
+  function setEmptyHint(pageId, isEmpty, title, desc, actionsHtml) {
+    const page = $(pageId);
+    let el = page.querySelector(".empty-state");
+    if (!isEmpty) {
+      if (el) el.remove();
+      return;
+    }
+    if (!el) {
+      el = document.createElement("div");
+      el.className = "empty-state";
+      page.prepend(el);
+    }
+    el.innerHTML =
+      '<div class="empty-state__icon">' + emptySvg() + "</div>" +
+      '<h3 class="empty-state__title">' + escapeHtml(title) + "</h3>" +
+      '<p class="empty-state__desc">' + escapeHtml(desc) + "</p>" +
+      '<div class="empty-state__actions">' + actionsHtml + "</div>";
+  }
+
+  function emptySvg() {
+    return '<svg viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" ' +
+      'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<circle cx="24" cy="24" r="20"/>' +
+      '<path d="M24 14v20M14 24h20"/>' +
+      "</svg>";
+  }
+
+  // ==========================================================================
+  // Toast
+  // ==========================================================================
+  let toastTimer = null;
+  function toast(msg, isError) {
+    let el = document.getElementById("toast");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "toast";
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.className = "toast" + (isError ? " toast--error" : "");
+    el.setAttribute("role", isError ? "alert" : "status");
+    el.classList.add("is-show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("is-show"), 3000);
+  }
+
+  // ==========================================================================
+  // 页面切换
+  // ==========================================================================
+  const PAGE_TITLES = {
+    depart:    { title: "出发", sub: "先算清楚，再放心出发" },
+    hourglass: { title: "沙漏", sub: "" },
+    log:       { title: "日志", sub: "" },
+    convert:   { title: "换算", sub: "" }
+  };
+
+  function switchPage(name) {
+    activePage = name;
+    document.querySelector(".app").dataset.page = name;
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("is-active"));
+    $("page-" + name).classList.add("is-active");
+    document.querySelectorAll(".nav-tab").forEach(t => {
+      const isActive = t.dataset.page === name;
+      t.classList.toggle("is-active", isActive);
+      if (isActive) t.setAttribute("aria-current", "page");
+      else t.removeAttribute("aria-current");
+    });
+
+    const t = PAGE_TITLES[name];
+    $("header-title").textContent = t.title;
+    const sub = $("header-sub");
+    sub.textContent = t.sub || "";
+    sub.hidden = !t.sub;
+
+    $("fab-add").hidden = name !== "log";
+    $("gear-btn").hidden = name !== "convert";
+
+    // 沙漏页标题副句动态覆盖
+    if (name === "hourglass") {
+      sub.hidden = false;
+      const res = calc.runwayWeeks(state.runway);
+      sub.textContent = res.weeks === Infinity
+        ? "按现在的开销，工资覆盖支出"
+        : "按现在的开销，还能撑（" + runwayStatusLabel(res.weeks).label + "）";
+    }
+  }
+
+  // ==========================================================================
+  // 持久化 + 全量刷新
+  // ==========================================================================
+  function persist() {
+    store.save(state);
+  }
+
+  function refreshAll() {
+    renderCosts(); updateDepartTotals();
+    renderHourglass();
+    renderLogs();
+    renderConvert();
+    renderEmptyStates();
+    switchPage(activePage);
+  }
+
+  // ==========================================================================
+  // 工具：转义
+  // ==========================================================================
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+  function escapeAttr(s) {
+    return escapeHtml(s);
+  }
+
+  // ==========================================================================
+  // 初始化
+  // ==========================================================================
+  document.addEventListener("DOMContentLoaded", () => {
+    if (!calc || !store) {
+      console.error("WHV_CALC / WHV_STORE 未加载");
+      return;
+    }
+    state = store.load();
+    bindEvents();
+    refreshAll();
+  });
+})();
+
+  </script>
+  <script>
+    // 注册 Service Worker：仅 https://（含 localhost）下生效，file:// 双击时跳过。
+    if ("serviceWorker" in navigator &&
+        (location.protocol === "https:" || location.hostname === "localhost")) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("sw.js").catch(function () {
+          /* 注册失败不影响离线 file:// 使用 */
+        });
+      });
+    }
+  </script>
+</body>
+</html>

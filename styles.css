@@ -800,7 +800,11 @@ input[type="range"]::-moz-range-thumb {
 /* 底部弹层（sheet） */
 .sheet {
   position: fixed;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  inset: 0; /* 较新浏览器可用，上面四行是旧 WebView 的兜底 */
   z-index: 100;
   display: flex;
   flex-direction: column;
@@ -808,6 +812,10 @@ input[type="range"]::-moz-range-thumb {
 }
 .sheet__backdrop {
   position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   inset: 0;
   background: var(--color-overlay);
 }
