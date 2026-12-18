@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WHV 生存计算器 · 测试运行页</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --card: #ffffff;
+      --ink: #1f2329;
+      --muted: #6b7280;
+      --pass: #16a34a;
+      --pass-bg: #e7f6ec;
+      --fail: #dc2626;
+      --fail-bg: #fdecec;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 14px 40px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+    h1 { font-size: 20px; margin: 0 0 4px; }
+    .sub { color: var(--muted); font-size: 13px; margin: 0 0 20px; }
+    .summary {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .summary .box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 14px;
+      min-width: 96px;
+      text-align: center;
+    }
+    .summary .box b { display: block; font-size: 22px; line-height: 1.3; }
+    .summary .box.pass b { color: var(--pass); }
+    .summary .box.fail b { color: var(--fail); }
+    .cases { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+    .cases li {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--muted);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .cases li.pass { border-left-color: var(--pass); background: var(--pass-bg); }
+    .cases li.fail { border-left-color: var(--fail); background: var(--fail-bg); }
+    .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .badge {
+      flex: 0 0 auto;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: #fff;
+      letter-spacing: .5px;
+    }
+    .badge.pass { background: var(--pass); }
+    .badge.fail { background: var(--fail); }
+    .name { font-weight: 600; }
+    .detail { margin-top: 8px; font-size: 13px; color: var(--muted); }
+    .detail table { border-collapse: collapse; width: 100%; max-width: 560px; }
+    .detail th, .detail td {
+      text-align: left;
+      padding: 3px 8px;
+      border-bottom: 1px dashed var(--border);
+      font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 12.5px;
+    }
+    .detail th { color: var(--ink); font-weight: 600; }
+    .detail td.key { font-family: inherit; color: var(--muted); }
+    .detail .ok { color: var(--pass); }
+    .detail .bad { color: var(--fail); }
+    .err-msg { color: var(--fail); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h1>WHV 生存计算器 · 纯函数测试</h1>
+  <p class="sub">加载 js/calc.js 与 tests/cases.js，逐条断言 inputs → expected，展示 PASS/FAIL 与实际值。</p>
+
+  <div class="summary" id="summary"></div>
+  <ul class="cases" id="cases"></ul>
+
+  <script src="js/calc.js"></script>
+  <script src="tests/cases.js"></script>
+  <script>
+    (function () {
+      var calc = (typeof WHV_CALC !== "undefined") ? WHV_CALC : null;
+      var cases = (typeof TEST_CASES !== "undefined") ? TEST_CASES : [];
+
+      function fmt(v) {
+        if (typeof v === "number" && !Number.isFinite(v)) return String(v); // Infinity
+        if (Array.isArray(v)) return "[" + v.map(fmt).join(", ") + "]";
+        if (v && typeof v === "object") return JSON.stringify(v);
+        return String(v);
+      }
+
+      function eq(a, b) {
+        if (a === Infinity && b === Infinity) return true;
+        if (typeof a === "number" && typeof b === "number") {
+          return Object.is(a, b) || Math.abs(a - b) < 1e-9;
+        }
+        if (Array.isArray(a) && Array.isArray(b)) {
+          if (a.length !== b.length) return false;
+          for (var i = 0; i < a.length; i++) if (!eq(a[i], b[i])) return false;
+          return true;
+        }
+        return a === b;
+      }
+
+      // 根据用例 inputs 的键决定调用哪个纯函数，并取出对应 expected 键。
+      function runCase(c) {
+        var inputs = c.inputs || {};
+        var expected = c.expected || {};
+        var actual, expKey;
+        if ("costs" in inputs)           { actual = calc.totalCost(inputs.costs); expKey = "totalCost"; }
+        else if ("runway" in inputs)     { actual = calc.runwayWeeks(inputs.runway); expKey = null; }
+        else if ("logs" in inputs)       { actual = calc.eligibleDays(inputs.logs); expKey = "eligibleDays"; }
+        else if ("targetDays" in inputs) { actual = calc.hoursToTarget(inputs.targetDays, inputs.accumulatedDays); expKey = "hoursToTarget"; }
+        else if ("amountAUD" in inputs)  { actual = calc.toCny(inputs.amountAUD, inputs.rate); expKey = "toCny"; }
+        else { return { pass: false, actual: undefined, expected: undefined, err: "无法识别用例类型" }; }
+        return { pass: true, actual: actual, expKey: expKey, expected: expected };
+      }
+
+      var passCount = 0, failCount = 0;
+
+      if (!calc) {
+        document.getElementById("summary").innerHTML =
+          '<div class="box fail"><b>错误</b>WHV_CALC 未加载</div>';
+        document.getElementById("cases").innerHTML =
+          '<li class="fail"><div class="row"><span class="badge fail">FAIL</span>' +
+          '<span>js/calc.js 未正确导出 WHV_CALC（请检查函数导出）。</span></div></li>';
+        return;
+      }
+
+      cases.forEach(function (c, idx) {
+        var li = document.createElement("li");
+        var res = runCase(c);
+        var row = document.createElement("div");
+        row.className = "row";
+
+        var badge = document.createElement("span");
+        var detail = document.createElement("div");
+        detail.className = "detail";
+
+        if (!res.pass) {
+          failCount++;
+          li.className = "fail";
+          badge.className = "badge fail";
+          badge.textContent = "FAIL";
+          row.appendChild(badge);
+          var n1 = document.createElement("span");
+          n1.className = "name";
+          n1.textContent = (idx + 1) + ". " + c.name;
+          row.appendChild(n1);
+          detail.innerHTML = '<span class="err-msg">' + res.err + "</span>";
+          li.appendChild(row);
+          li.appendChild(detail);
+          document.getElementById("cases").appendChild(li);
+          return;
+        }
+
+        // 对 runwayWeeks（返回对象）逐字段比对；其余单值比对。
+        var tableHtml = '<table><tr><th>字段</th><th>期望 (expected)</th><th>实际 (actual)</th><th>结果</th></tr>';
+        var allPass = true;
+
+        if (res.expKey === null) {
+          // runwayWeeks：比对 weeks / balanceByWeek / breakEvenHours（expected 中出现才比）
+          var keys = Object.keys(res.expected);
+          keys.forEach(function (k) {
+            var exp = res.expected[k];
+            var act = res.actual[k];
+            var ok = eq(act, exp);
+            if (!ok) allPass = false;
+            tableHtml += '<tr><td class="key">' + k + '</td><td>' + fmt(exp) +
+              '</td><td>' + fmt(act) + '</td><td class="' + (ok ? "ok" : "bad") + '">' +
+              (ok ? "PASS" : "FAIL") + "</td></tr>";
+          });
+        } else {
+          var exp = res.expected[res.expKey];
+          var act = res.actual;
+          var ok = eq(act, exp);
+          if (!ok) allPass = false;
+          tableHtml += '<tr><td class="key">' + res.expKey + '</td><td>' + fmt(exp) +
+            '</td><td>' + fmt(act) + '</td><td class="' + (ok ? "ok" : "bad") + '">' +
+            (ok ? "PASS" : "FAIL") + "</td></tr>";
+        }
+        tableHtml += "</table>";
+
+        if (allPass) {
+          passCount++;
+          li.className = "pass";
+          badge.className = "badge pass";
+          badge.textContent = "PASS";
+        } else {
+          failCount++;
+          li.className = "fail";
+          badge.className = "badge fail";
+          badge.textContent = "FAIL";
+        }
+        row.appendChild(badge);
+        var n2 = document.createElement("span");
+        n2.className = "name";
+        n2.textContent = (idx + 1) + ". " + c.name;
+        row.appendChild(n2);
+
+        detail.innerHTML = tableHtml;
+        li.appendChild(row);
+        li.appendChild(detail);
+        document.getElementById("cases").appendChild(li);
+      });
+
+      var total = cases.length;
+      document.getElementById("summary").innerHTML =
+        '<div class="box"><b>' + total + '</b>用例总数</div>' +
+        '<div class="box pass"><b>' + passCount + '</b>PASS</div>' +
+        '<div class="box fail"><b>' + failCount + '</b>FAIL</div>';
+    })();
+  </script>
+</body>
+</html>
