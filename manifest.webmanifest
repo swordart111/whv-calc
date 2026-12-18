@@ -1,0 +1,26 @@
+{
+  "name": "WHV 生存计算器",
+  "short_name": "WHV 计算器",
+  "description": "出发成本 / 沙漏预算 / 二签日志 / 汇率换算的离线小工具",
+  "lang": "zh-CN",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F6F3EC",
+  "theme_color": "#173F35",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23173F35'/%3E%3Cpath d='M256 128v256M128 256h256' stroke='%23FFFDF8' stroke-width='56' stroke-linecap='round'/%3E%3C/svg%3E",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23FFFDF8'/%3E%3Cpath d='M256 128v256M128 256h256' stroke='%23173F35' stroke-width='56' stroke-linecap='round'/%3E%3C/svg%3E",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
