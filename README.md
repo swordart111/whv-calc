@@ -61,6 +61,7 @@ window.WHV_RATE = { audCny: 4.72, updatedAt: "2026-12-19", source: "内置默认
 - 默认值同时内联在 `data/config.js` 的 `WHV_CONFIG.RATE_FALLBACK`，作为 `rate.js` 缺失 / 加载失败时的兜底。
 - 页面显示「更新于 X 月 X 日」（由 `updatedAt` 的 ISO 日期格式化而来）。
 - 数值为占位示例，**不构成真实汇率依据**，请以官方最新汇率为准。
+- **在线更新汇率**：换算页「当前汇率」卡片右上角有「更新汇率」按钮，点按后依次尝试公开接口（open.er-api.com → api.frankfurter.dev → api.frankfurter.app，免 key、允许跨域），成功则写入本机 `localStorage: whv.v1.rate` 并显示「更新于 X 月 X 日 · 在线更新」；失败或无网时提示「汇率更新失败」并保留原值。除这一次点按外，页面不发起任何网络请求；「清空全部数据」会一并清除该缓存（支持撤销）。
 
 ## 部署到 GitHub Pages
 

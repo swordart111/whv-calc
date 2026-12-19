@@ -14,17 +14,35 @@
   <div class="app" data-page="depart">
 
     <!-- 顶部标题区 -->
-    <header class="app-header app-header--gear">
-      <div>
-        <h1 class="app-header__title" id="header-title">出发</h1>
-        <p class="app-header__subtitle" id="header-sub">先算清楚，再放心出发</p>
-      </div>
-      <button class="gear-btn" id="gear-btn" type="button" aria-label="数据管理" hidden>
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="3.2"/>
-          <path d="M12 2.5v2M12 19.5v2M4.5 12h2M17.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"/>
+    <header class="app-header">
+      <div class="app-brand">
+        <svg class="app-brand__leaf" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 20C4 11 11 4 20 4c0 9-7 16-16 16z"/>
+          <path d="M4 20c5-5 9-9 16-16"/>
         </svg>
-      </button>
+        <span class="app-brand__name">WHV 生存计算器</span>
+      </div>
+      <div class="app-header__row">
+        <div class="app-header__titles">
+          <div class="app-header__title-row">
+            <h1 class="app-header__title" id="header-title">出发</h1>
+            <svg class="app-header__title-leaf" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 20C4 11 11 4 20 4c0 9-7 16-16 16z"/>
+              <path d="M4 20c5-5 9-9 16-16"/>
+            </svg>
+          </div>
+          <svg class="app-header__underline" viewBox="0 0 36 4" width="36" height="4" aria-hidden="true" preserveAspectRatio="none">
+            <path d="M2 3c3-1.4 6-1 9 0 3 1 6 1.4 9 0 3-1.4 6-1 9 0 2 .7 4 .3 5-.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <p class="app-header__subtitle" id="header-sub">先算清楚，再放心出发</p>
+        </div>
+        <button class="gear-btn" id="gear-btn" type="button" aria-label="数据管理">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </button>
+      </div>
     </header>
 
     <!-- 内容区 -->
@@ -32,6 +50,28 @@
 
       <!-- ============ 出发页 ============ -->
       <section class="page is-active" id="page-depart" aria-label="出发">
+        <!-- 节日预告（离线按本机日期推算，不联网）：显示下一个节日，点一下展开后面几个 -->
+        <div class="holiday-wrap">
+          <button class="holiday-card" id="holiday-card" type="button" aria-expanded="false" aria-controls="holiday-more">
+            <span class="holiday-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M3 12h18M12 8v12"/><path d="M12 8c-1.6 0-4.2-.8-4.2-2.6C7.8 4 9.4 3.4 10.4 4.1 11.6 4.9 12 6.4 12 8zM12 8c1.6 0 4.2-.8 4.2-2.6 0-1.4-1.6-2-2.6-1.3C12.4 4.9 12 6.4 12 8z"/></svg>
+            </span>
+            <span class="holiday-card__main">
+              <span class="holiday-card__label">下一个节日</span>
+              <span class="holiday-card__name" id="holiday-name">—</span>
+              <span class="holiday-card__date" id="holiday-date">—</span>
+            </span>
+            <span class="holiday-card__side">
+              <span class="holiday-card__count" id="holiday-count">—</span>
+              <svg class="holiday-card__chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </span>
+            <span class="holiday-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          </button>
+          <div class="holiday-more" id="holiday-more" hidden>
+            <ul class="holiday-list" id="holiday-list"></ul>
+          </div>
+        </div>
+
         <div class="card">
           <h2 class="card__title">出发成本 <span class="card__hint card__hint--right">6 项</span></h2>
           <ul class="list" id="cost-list">
@@ -46,10 +86,32 @@
         </div>
 
         <div class="card card--total" role="region" aria-label="出发合计">
-          <p class="card__hint">出发合计</p>
-          <p class="total-amount" id="total-cost"><span class="cur">¥</span>10,000</p>
-          <p class="card__hint" id="total-note">≈ 国内工厂打工 1.7 个月</p>
+          <svg class="total-illust" viewBox="0 0 360 88" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <circle cx="300" cy="20" r="12" fill="var(--color-on-primary-muted)" fill-opacity="0.16"/>
+            <path d="M0 88V58C48 44 92 64 136 54C180 44 224 56 268 48C308 41 344 52 360 48V88Z" fill="var(--color-on-primary-muted)" fill-opacity="0.28"/>
+            <path d="M0 88V72C64 58 132 74 192 64C252 54 312 68 360 60V88Z" fill="var(--color-on-primary-muted)" fill-opacity="0.45"/>
+          </svg>
+          <div class="card--total__content">
+            <p class="card__hint">出发合计</p>
+            <p class="total-amount" id="total-cost"><span class="cur">¥</span>10,000</p>
+            <p class="card__hint" id="total-note">≈ 国内工厂打工 1.7 个月</p>
+          </div>
         </div>
+
+        <!-- 有成本项时才显示：下一步引导（空状态时隐藏） -->
+        <button class="next-step" id="depart-next" type="button" hidden>
+          <span class="next-step__text">下一步 · 去沙漏看这笔钱能撑几周</span>
+          <svg class="next-step__arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+
+        <!-- 页脚装饰：淡色航线 + 页尾说明，收住页面底部留白 -->
+        <div class="depart-foot" aria-hidden="true">
+          <svg viewBox="0 0 168 64" width="168" height="64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 54c20-1 34-6 48-16 12-9 24-19 44-22" stroke-dasharray="1 7"/>
+            <path d="M152 8l-30 10 11 6 5 13z" fill="currentColor" stroke="none"/>
+          </svg>
+        </div>
+        <p class="offline-note">数据仅存本机 · 离线可用</p>
       </section>
 
       <!-- ============ 沙漏页 ============ -->
@@ -59,47 +121,58 @@
             <h2 class="card__title">按现在的开销，还能撑</h2>
             <span class="badge badge--warning" id="hourglass-badge">注意</span>
           </div>
-          <p class="hourglass-weeks" id="hourglass-weeks">23<span class="unit">周</span></p>
+          <p class="hourglass-weeks" id="hourglass-weeks"><span class="weeks-num">23</span><span class="unit">周</span></p>
+          <!-- 空数据时显示在结果卡内（替代原顶部虚线空状态框）：一键载入示例 -->
+          <button class="empty-btn empty-btn--primary hourglass-sample" id="hourglass-sample" type="button" data-action="load-sample" hidden>载入示例数据</button>
         </div>
 
         <div class="card">
           <div class="slider-row">
             <div class="slider-row__head">
-              <span class="slider-row__label">积蓄</span>
-              <span class="slider-row__value" id="val-savings"><span class="cur">A$</span>8,000</span>
+              <span class="slider-row__label"><svg class="slider-row__icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 9.5h18"/><path d="M15.5 14.5h2"/></svg>积蓄</span>
+              <button class="slider-row__value" id="val-savings" type="button" data-field="savings" aria-label="积蓄（澳元），点击精确输入"><span class="cur">A$</span><span class="val-num">8,000</span></button>
             </div>
             <input type="range" id="slider-savings" min="0" max="50000" step="50" value="8000" aria-label="积蓄（澳元）">
+            <div class="slider-row__scale" aria-hidden="true"><span>0</span><span>A$50,000</span></div>
           </div>
           <div class="slider-row">
             <div class="slider-row__head">
-              <span class="slider-row__label">周房租</span>
-              <span class="slider-row__value" id="val-rent"><span class="cur">A$</span>220</span>
+              <span class="slider-row__label"><svg class="slider-row__icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V19h12V9.5"/></svg>周房租</span>
+              <button class="slider-row__value" id="val-rent" type="button" data-field="rent" aria-label="周房租（澳元），点击精确输入"><span class="cur">A$</span><span class="val-num">220</span></button>
             </div>
             <input type="range" id="slider-rent" min="0" max="1000" step="5" value="220" aria-label="周房租（澳元）">
+            <div class="slider-row__scale" aria-hidden="true"><span>0</span><span>A$1,000</span></div>
           </div>
           <div class="slider-row">
             <div class="slider-row__head">
-              <span class="slider-row__label">时薪</span>
-              <span class="slider-row__value" id="val-rate"><span class="cur">A$</span>28</span>
+              <span class="slider-row__label"><svg class="slider-row__icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></svg>时薪</span>
+              <button class="slider-row__value" id="val-rate" type="button" data-field="rate" aria-label="时薪（澳元），点击精确输入"><span class="cur">A$</span><span class="val-num">28</span></button>
             </div>
             <input type="range" id="slider-rate" min="0" max="80" step="0.5" value="28" aria-label="时薪（澳元）">
+            <div class="slider-row__scale" aria-hidden="true"><span>0</span><span>A$80</span></div>
           </div>
         </div>
 
         <div class="card chart-card">
           <h2 class="card__title">余额变化</h2>
           <!-- 小柱状图：SVG 用 viewBox 自适应宽度，颜色走 CSS 变量，柱与标注带 class/id 供 JS 更新 -->
-          <svg class="chart-balance" id="chart-balance" viewBox="0 0 360 140" role="img" aria-label="余额逐周递减柱状图，第 23 周见底">
+          <svg class="chart-balance" id="chart-balance" viewBox="0 0 360 152" preserveAspectRatio="none" role="img" aria-label="余额逐周递减柱状图，第 23 周见底">
             <title>余额变化柱状图</title>
-            <line x1="40" y1="120" x2="340" y2="120" stroke="var(--color-chart-grid)" stroke-width="1"/>
-            <text x="40" y="132" font-size="11" fill="var(--color-text-tertiary)">0</text>
-            <text x="300" y="132" font-size="11" fill="var(--color-text-tertiary)">23周 见底</text>
-            <!-- 柱：由 ui.js 后续动态生成，静态稿给 3 根示意柱 -->
-            <g class="chart-bars" fill="var(--color-primary)">
-              <rect x="60"  y="60"  width="28" height="60" rx="4"/>
-              <rect x="130" y="78"  width="28" height="42" rx="4"/>
-              <rect x="200" y="96"  width="28" height="24" rx="4"/>
+            <g class="chart-grid">
+              <line x1="48" y1="24" x2="336" y2="24"/>
+              <line x1="48" y1="70" x2="336" y2="70"/>
+              <line x1="48" y1="116" x2="336" y2="116" class="is-baseline"/>
             </g>
+            <g class="chart-y-labels">
+              <text x="40" y="28" text-anchor="end" class="chart-axis-label">100%</text>
+              <text x="40" y="74" text-anchor="end" class="chart-axis-label">50%</text>
+              <text x="40" y="120" text-anchor="end" class="chart-axis-label">0%</text>
+            </g>
+            <text x="48" y="140" class="chart-axis-label chart-first-week">第1周</text>
+            <text x="336" y="140" text-anchor="end" class="chart-axis-label chart-bottom-label">23周 见底</text>
+            <!-- 柱与 ∞ 状态线由 ui.js 动态生成，颜色由 CSS 按状态 class 控制 -->
+            <g class="chart-bars"></g>
+            <g class="chart-infinity"></g>
           </svg>
           <div class="chart-breakeven">
             <span class="chart-breakeven__label">周工时</span>
@@ -120,9 +193,9 @@
               stroke="var(--color-primary)" stroke-width="12" stroke-linecap="round"
               stroke-dasharray="414.7" stroke-dashoffset="405"
               transform="rotate(-90 76 76)"/>
-            <text x="76" y="70" text-anchor="middle" font-size="20" font-weight="600" fill="var(--color-text)">已攒</text>
-            <text class="num" x="76" y="92" text-anchor="middle" font-size="28" font-weight="700" fill="var(--color-text)" id="ring-center">3</text>
-            <text x="76" y="106" text-anchor="middle" font-size="12" fill="var(--color-text-secondary)">/ 120 天</text>
+            <text x="76" y="60" text-anchor="middle" font-size="20" font-weight="600" fill="var(--color-text)">已攒</text>
+            <text class="num" x="76" y="98" text-anchor="middle" font-size="28" font-weight="700" fill="var(--color-text)" id="ring-center">3</text>
+            <text x="76" y="120" text-anchor="middle" font-size="12" fill="var(--color-text-secondary)">/ 120 天</text>
           </svg>
           <div class="ring-caption">
             <p class="ring-caption__sub" id="ring-remain">距离二签还差 117 天</p>
@@ -132,33 +205,62 @@
         <div class="card">
           <div class="log-head">
             <h2 class="card__title">工作日记录</h2>
-            <span class="log-count">共 3 天</span>
+            <span class="log-count" id="log-count">合格 2 天 · 共 3 条</span>
           </div>
           <ul class="list" id="log-list">
             <!-- 由 ui.js 从 DEMO.logs 渲染 -->
           </ul>
         </div>
+
+        <!-- 澳洲 → 上海 机票参考价：离线显示缓存/内置参考价，只有点「更新机票」时才联网（与汇率同一思路） -->
+        <div class="card card--flight" id="flight-card">
+          <div class="rate-head">
+            <h2 class="card__title">澳洲 → 上海 机票</h2>
+            <button class="rate-refresh" id="btn-refresh-flight" type="button" aria-label="在线更新机票参考价">
+              <svg class="rate-refresh__icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/></svg>
+              <span class="rate-refresh__label">更新机票</span>
+            </button>
+          </div>
+          <div class="flight-row">
+            <p class="flight-price" id="flight-price">A$598 <span class="unit">起</span></p>
+            <span class="flight-origin" id="flight-origin">悉尼出发 · 最低</span>
+          </div>
+          <p class="flight-cny" id="flight-cny">≈ ¥2,822（按当前汇率）</p>
+          <p class="rate-updated" id="flight-updated">内置参考价 · 单程含税 · 仅参考</p>
+          <p class="flight-quote" id="flight-quote">—</p>
+        </div>
       </section>
 
       <!-- ============ 换算页 ============ -->
       <section class="page" id="page-convert" aria-label="换算">
-        <div class="card card--result">
-          <h2 class="card__title">当前汇率</h2>
-          <p class="rate-big" id="rate-big">A$1 = ¥4.72</p>
+        <div class="card card--result card--rate">
+          <div class="rate-head">
+            <h2 class="card__title">当前汇率</h2>
+            <button class="rate-refresh" id="btn-refresh-rate" type="button" aria-label="在线更新汇率">
+              <svg class="rate-refresh__icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/></svg>
+              <span class="rate-refresh__label">更新汇率</span>
+            </button>
+          </div>
+          <div class="rate-row">
+            <p class="rate-big" id="rate-big">A$1 = ¥4.72</p>
+            <svg class="rate-trend" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 7-7"/><path d="M14 8h6v6"/></svg>
+          </div>
           <p class="rate-updated" id="rate-updated">更新于 12 月 19 日</p>
         </div>
 
         <div class="card">
-          <div class="field">
-            <label class="field__label" for="input-aud-rate">澳洲时薪（A$）</label>
-            <div class="input-group">
-              <span class="input-group__prefix">A$</span>
-              <input id="input-aud-rate" type="text" inputmode="decimal" value="28.00" aria-label="澳洲时薪（澳元）">
+          <div class="convert-cols">
+            <div class="convert-col">
+              <label class="field__label" for="input-aud-rate">澳洲时薪（A$）</label>
+              <div class="input-group">
+                <span class="input-group__prefix">A$</span>
+                <input id="input-aud-rate" type="text" inputmode="decimal" value="28.0" aria-label="澳洲时薪（澳元）">
+              </div>
             </div>
-          </div>
-          <div class="result-row">
-            <span class="result-row__label">约合国内时薪</span>
-            <span class="result-row__value" id="result-cny">¥132.16 <span class="unit">/ 小时</span></span>
+            <div class="convert-col convert-col--result">
+              <span class="field__label">约合国内时薪</span>
+              <span class="result-row__value" id="result-cny">¥132.16 <span class="unit">/ 小时</span></span>
+            </div>
           </div>
         </div>
 
@@ -176,19 +278,22 @@
           <div class="compare-bar">
             <div class="compare-bar__head">
               <span class="compare-bar__name">国内工厂</span>
-              <span class="compare-bar__value" id="cmp-cn">¥25.00</span>
+              <span class="compare-bar__value" id="cmp-cn">¥25</span>
             </div>
             <div class="compare-bar__track">
               <div class="compare-bar__fill compare-bar__fill--accent" id="cmp-cn-fill" style="width:18.9%;"></div>
             </div>
           </div>
         </div>
+
+        <p class="offline-note">数据仅存本机 · 离线可用</p>
       </section>
 
     </main>
 
     <!-- 底部导航 -->
     <nav class="bottom-nav" aria-label="主导航">
+      <span class="nav-indicator" aria-hidden="true"></span>
       <button class="nav-tab is-active" data-page="depart" type="button" aria-label="出发" aria-current="page">
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M8 11v5M16 11v5"/></svg>
         <span class="nav-tab__label">出发</span>

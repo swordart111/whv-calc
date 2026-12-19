@@ -34,7 +34,8 @@
     settings: {
       domesticHourlyRate: 25,
       exchangeRateOverride: null,
-      sampleDataLoaded: false
+      sampleDataLoaded: false,
+      festivalTheme: true
     }
   };
 
@@ -53,7 +54,8 @@
       settings: {
         domesticHourlyRate: 25,
         exchangeRateOverride: null,
-        sampleDataLoaded: false
+        sampleDataLoaded: false,
+        festivalTheme: true
       }
     };
   }
@@ -121,7 +123,9 @@
         domesticHourlyRate: toNum(s.domesticHourlyRate) || 25,
         exchangeRateOverride: (s.exchangeRateOverride != null && Number.isFinite(Number(s.exchangeRateOverride)))
           ? Number(s.exchangeRateOverride) : null,
-        sampleDataLoaded: s.sampleDataLoaded === true
+        sampleDataLoaded: s.sampleDataLoaded === true,
+        // 节日主题配色：默认开启，仅显式 false 才关闭（旧数据缺该字段时按开启处理）
+        festivalTheme: s.festivalTheme !== false
       };
     }
     return st;
